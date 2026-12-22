@@ -35,6 +35,11 @@ for (const file of skillFiles(join(root, "skills"))) {
       failures.push(`${where}: missing \`${key}\``);
     }
   }
+  // pi ignores any other field silently (docs/skills.md), so a stray one is a hint that never shows.
+  const known = ["name", "description", "license", "compatibility", "metadata", "allowed-tools", "disable-model-invocation"];
+  for (const key of Object.keys(data ?? {})) {
+    if (!known.includes(key)) failures.push(`${where}: \`${key}\` is not a pi skill field`);
+  }
   // pi's naming rules (docs/skills.md); a name matching its folder stays portable.
   const name = String(data?.name ?? "");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > 64) {

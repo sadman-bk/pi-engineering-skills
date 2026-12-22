@@ -84,14 +84,18 @@ export default function grillRound(pi: ExtensionAPI) {
 						tui.requestRender();
 					};
 					let closed = false;
+					const onAbort = () => finish(true);
 					const close = (r: Omit<RoundResult, "questions" | "answers">) => {
 						if (closed) return;
 						closed = true;
+						signal?.removeEventListener("abort", onAbort);
 						done({ questions, answers: [...answers.values()], ...r });
 					};
 					const finish = (cancelled: boolean) => close({ cancelled });
 					const fail = (e: unknown) => close({ cancelled: false, failed: e instanceof Error ? e.message : String(e) });
-					signal?.addEventListener("abort", () => finish(true), { once: true });
+					// The user's bindings, shown as pi shows them ("escape/ctrl+c").
+					const keys = (...ids: Parameters<typeof kb.getKeys>[0][]) => ids.flatMap((id) => kb.getKeys(id)).join("/");
+					signal?.addEventListener("abort", onAbort, { once: true });
 					if (signal?.aborted) finish(true);
 					const allAnswered = () => questions.every((q) => answers.has(q.id));
 					const advance = () => {
@@ -196,7 +200,7 @@ export default function grillRound(pi: ExtensionAPI) {
 								wrap(" ", `${theme.fg("muted", `Q${i + 1} ${q.title}: `)}${summary}`);
 							});
 							lines.push("");
-							wrap(" ", theme.fg(allAnswered() ? "success" : "dim", "Enter to submit • Esc to cancel"));
+							wrap(" ", theme.fg(allAnswered() ? "success" : "dim", `${keys("tui.select.confirm")} submit • ${keys("tui.select.cancel")} cancel`));
 						} else {
 							const q = questions[tab];
 							wrap(" ", theme.fg("accent", theme.bold(`Q${tab + 1} - ${q.title}`)));
@@ -216,10 +220,10 @@ export default function grillRound(pi: ExtensionAPI) {
 								lines.push("");
 								wrap(" ", theme.fg("muted", "Your answer:"));
 								for (const l of editor.render(Math.max(1, w - 2))) lines.push(` ${l}`);
-								wrap(" ", theme.fg("dim", "Enter to save • Esc to go back"));
+								wrap(" ", theme.fg("dim", `${keys("tui.select.confirm")} save • ${keys("tui.select.cancel")} back`));
 							} else {
 								lines.push("");
-								wrap(" ", theme.fg("dim", "1-3 answer • ↑↓ Enter choose • Tab/←→ question • Esc cancel"));
+								wrap(" ", theme.fg("dim", `1-3 answer • ${keys("tui.select.up", "tui.select.down")} ${keys("tui.select.confirm")} choose • tab/←→ question • ${keys("tui.select.cancel")} cancel`));
 							}
 						}
 						lines.push(theme.fg("accent", "─".repeat(w)));

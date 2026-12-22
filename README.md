@@ -15,9 +15,9 @@ pi install git:github.com/sadman-bk/pi-engineering-skills
 pi install npm:pi-subagents
 ```
 
-The first line installs the package: the skills, three prompt commands (`/grill-me`, `/grill-with-docs`, `/wait-what`) and two small extensions (the interactive grilling dialog and `/eng-handoff`). Only the promoted `engineering/` and `productivity/` skill buckets load, because `package.json`'s `pi.skills` lists just those two. The second installs [pi-subagents](https://github.com/nicobailon/pi-subagents), which provides the `subagent` tool that `code-review`, `implement-spec`, `wayfinder`, `research` and the other delegating skills use. Run `/reload` in an open session, or start a new one.
+The first line installs the package: the skills, three prompt commands (`/grill-me`, `/grill-with-docs`, `/wait-what`) and two small extensions (the interactive grilling dialog and `/eng-handoff`). Only the promoted `engineering/` and `productivity/` skill buckets load, because `package.json`'s `pi.skills` lists just those two. The second installs [pi-subagents](https://github.com/nicobailon/pi-subagents), which provides the `subagent` tool that `code-review`, `implement-spec`, `wayfinder`, `research` and the other delegating skills use.
 
-`pi update` pulls new releases. Add `-l` to either `pi install` to install for the current project only (written to `.pi/settings.json`).
+Run `/reload` in an open session, or start a new one. `pi update --extensions` pulls new releases. Add `-l` to install for the current project only.
 
 ### 2. Run `/skill:setup-skills`
 

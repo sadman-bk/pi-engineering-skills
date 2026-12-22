@@ -30,7 +30,7 @@ jobs:
 
       - name: Use the newest pi release
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: npm i --no-save @earendil-works/pi-coding-agent@latest @earendil-works/pi-tui@latest @earendil-works/pi-ai@latest @earendil-works/pi-agent-core@latest
+        run: npm i --no-save @earendil-works/pi-coding-agent@latest @earendil-works/pi-tui@latest @earendil-works/pi-ai@latest @earendil-works/pi-agent-core@latest "typebox@$(npm view @earendil-works/pi-coding-agent@latest dependencies.typebox)"
 
       - name: Check frontmatter
         run: npm run check-frontmatter
