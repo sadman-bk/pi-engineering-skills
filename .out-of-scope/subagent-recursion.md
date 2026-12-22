@@ -1,6 +1,6 @@
 # Guards against sub-agents recursing into skills
 
-Skills do not add guards against sub-agents recursively invoking skills or spawning nested agents (a `/code-review` sub-agent re-invoking `/code-review`, a `/research` agent spawning another agent). Requests to add leaf-agent instructions, depth limits or "do not invoke this skill" lines are out of scope.
+Skills do not add guards against sub-agents recursively invoking skills or spawning nested agents (a `/skill:code-review` sub-agent re-invoking `/skill:code-review`, a `/skill:research` agent spawning another agent). Requests to add leaf-agent instructions, depth limits or "do not invoke this skill" lines are out of scope.
 
 ## Why this is out of scope
 
@@ -11,4 +11,4 @@ If a sub-agent recurses or fans out without bound, report it to the harness.
 ## Prior requests
 
 - #530: "research skill: spawned background agent can recursively re-spawn another agent (uncontrolled nesting)"
-- #573: "code-review sub-agents recursively invoke /code-review and fan out" (PR #1186, "code-review: make the Standards and Spec sub-agents leaf reviewers", closed)
+- #573: "code-review sub-agents recursively invoke /skill:code-review and fan out" (PR #1186, "code-review: make the Standards and Spec sub-agents leaf reviewers", closed)
