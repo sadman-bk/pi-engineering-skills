@@ -25,5 +25,5 @@ So extension commands and tools carry an `eng-` / `eng_` prefix (`/eng-handoff`,
 ## Consequences
 
 - `package.json` lists `pi.extensions` and `pi.prompts`, and declares pi's host packages as `"*"` peer dependencies. Because the package now loads an extension, pi shows its `CHANGELOG.md` on update.
-- The extensions import pi's TUI API, so a pi release can break them. Prompts and skills carry no such risk. `npm test` covers the pure logic; the dialog itself is checked by hand.
+- The extensions import pi's TUI API, so a pi release can break them. Prompts and skills carry no such risk. Three things contain it: `npm run typecheck` and `npm test` (which drives the real dialog with pi-tui's own `Editor` and key parsing) run in CI, and weekly against the newest pi release; the dialog catches its own errors and tells the agent to fall back to chat instead of taking the TUI down; and if the extension fails to load at all, the tool is simply missing and the `grilling` skill already falls back. The two extensions load separately, so a break in one leaves the other working.
 - `.out-of-scope/native-question-tool.md` is withdrawn.

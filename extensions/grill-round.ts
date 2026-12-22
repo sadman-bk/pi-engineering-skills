@@ -29,6 +29,8 @@ interface RoundResult {
 	questions: GrillQuestion[];
 	answers: GrillAnswer[];
 	cancelled: boolean;
+	/** Set when the dialog threw, e.g. after a pi-tui API change; the skill then falls back to chat. */
+	failed?: string;
 }
 
 const CHOICES = ["Accept recommendation", "Answer in my own words…", "Not sure yet / discuss"] as const;
@@ -52,168 +54,202 @@ export default function grillRound(pi: ExtensionAPI) {
 			const invalid = validateRound(questions);
 			if (invalid) return text(`Error: ${invalid}`);
 
-			const result = await ctx.ui.custom<RoundResult>((tui, theme, _kb, done) => {
-				let tab = 0; // questions.length is the Submit tab
-				let choice = 0;
-				let editing = false;
-				let cached: string[] | undefined;
-				const answers = new Map<string, GrillAnswer>();
-				const editorTheme: EditorTheme = {
-					borderColor: (s) => theme.fg("accent", s),
-					selectList: {
-						selectedPrefix: (t) => theme.fg("accent", t),
-						selectedText: (t) => theme.fg("accent", t),
-						description: (t) => theme.fg("muted", t),
-						scrollInfo: (t) => theme.fg("dim", t),
-						noMatch: (t) => theme.fg("warning", t),
-					},
-				};
-				const editor = new Editor(tui, editorTheme);
-				const total = questions.length + 1;
+			let result: RoundResult | undefined;
+			try {
+				result = await ctx.ui.custom<RoundResult>((tui, theme, _kb, done) => {
+					let tab = 0; // questions.length is the Submit tab
+					let choice = 0;
+					let editing = false;
+					let cached: string[] | undefined;
+					const answers = new Map<string, GrillAnswer>();
+					const editorTheme: EditorTheme = {
+						borderColor: (s) => theme.fg("accent", s),
+						selectList: {
+							selectedPrefix: (t) => theme.fg("accent", t),
+							selectedText: (t) => theme.fg("accent", t),
+							description: (t) => theme.fg("muted", t),
+							scrollInfo: (t) => theme.fg("dim", t),
+							noMatch: (t) => theme.fg("warning", t),
+						},
+					};
+					const editor = new Editor(tui, editorTheme);
+					const total = questions.length + 1;
 
-				const refresh = () => {
-					cached = undefined;
-					tui.requestRender();
-				};
-				const finish = (cancelled: boolean) => done({ questions, answers: [...answers.values()], cancelled });
-				const allAnswered = () => questions.every((q) => answers.has(q.id));
-				const advance = () => {
-					tab = Math.min(tab + 1, questions.length);
-					const prev = answers.get(questions[tab]?.id ?? "");
-					choice = prev ? ["accept", "own", "discuss"].indexOf(prev.kind) : 0;
-					refresh();
-				};
-
-				editor.onSubmit = (value) => {
-					const q = questions[tab];
-					const trimmed = value.trim();
-					editing = false;
-					editor.setText("");
-					if (q && trimmed) {
-						answers.set(q.id, { id: q.id, kind: "own", text: trimmed });
-						advance();
-					} else refresh();
-				};
-
-				function handleInput(data: string) {
-					if (editing) {
-						if (matchesKey(data, Key.escape)) {
-							editing = false;
-							editor.setText("");
-						} else editor.handleInput(data);
+					const refresh = () => {
+						cached = undefined;
+						tui.requestRender();
+					};
+					let closed = false;
+					const close = (r: Omit<RoundResult, "questions" | "answers">) => {
+						if (closed) return;
+						closed = true;
+						done({ questions, answers: [...answers.values()], ...r });
+					};
+					const finish = (cancelled: boolean) => close({ cancelled });
+					const fail = (e: unknown) => close({ cancelled: false, failed: e instanceof Error ? e.message : String(e) });
+					const allAnswered = () => questions.every((q) => answers.has(q.id));
+					const advance = () => {
+						tab = Math.min(tab + 1, questions.length);
+						const prev = answers.get(questions[tab]?.id ?? "");
+						choice = prev ? ["accept", "own", "discuss"].indexOf(prev.kind) : 0;
 						refresh();
-						return;
-					}
-					if (matchesKey(data, Key.tab) || matchesKey(data, Key.right)) {
-						tab = (tab + 1) % total;
-						choice = 0;
-						return refresh();
-					}
-					if (matchesKey(data, Key.shift("tab")) || matchesKey(data, Key.left)) {
-						tab = (tab - 1 + total) % total;
-						choice = 0;
-						return refresh();
-					}
-					if (matchesKey(data, Key.escape)) return finish(true);
-					if (tab === questions.length) {
-						// Unanswered questions are allowed: the skill re-asks them next round.
-						if (matchesKey(data, Key.enter)) finish(false);
-						return;
-					}
-					if (matchesKey(data, Key.up)) {
-						choice = Math.max(0, choice - 1);
-						return refresh();
-					}
-					if (matchesKey(data, Key.down)) {
-						choice = Math.min(CHOICES.length - 1, choice + 1);
-						return refresh();
-					}
-					const digit = Number.parseInt(data, 10);
-					if (digit >= 1 && digit <= CHOICES.length) choice = digit - 1;
-					else if (!matchesKey(data, Key.enter)) return;
-					const q = questions[tab];
-					if (choice === 0) answers.set(q.id, { id: q.id, kind: "accept" });
-					else if (choice === 2) answers.set(q.id, { id: q.id, kind: "discuss" });
-					else {
-						editing = true;
-						const prev = answers.get(q.id);
-						editor.setText(prev?.kind === "own" ? prev.text : "");
-						return refresh();
-					}
-					advance();
-				}
-
-				function render(width: number): string[] {
-					if (cached) return cached;
-					const w = Math.max(1, width);
-					const lines: string[] = [];
-					const wrap = (prefix: string, s: string) => {
-						const pw = visibleWidth(prefix);
-						const wrapped = wrapTextWithAnsi(s, Math.max(1, w - pw));
-						wrapped.forEach((l, i) => lines.push((i === 0 ? prefix : " ".repeat(pw)) + l));
 					};
 
-					lines.push(theme.fg("accent", "─".repeat(w)));
-					const tabs = questions.map((q, i) => {
-						const done = answers.has(q.id);
-						const label = ` ${done ? "■" : "□"} Q${i + 1} `;
-						return i === tab ? theme.bg("selectedBg", theme.fg("text", label)) : theme.fg(done ? "success" : "muted", label);
-					});
-					const submit = " ✓ Submit ";
-					tabs.push(tab === questions.length ? theme.bg("selectedBg", theme.fg("text", submit)) : theme.fg("dim", submit));
-					wrap(" ", tabs.join(" "));
-					lines.push("");
-
-					if (tab === questions.length) {
-						wrap(" ", theme.fg("accent", theme.bold("Review this round")));
-						lines.push("");
-						questions.forEach((q, i) => {
-							const a = answers.get(q.id);
-							const summary = !a
-								? theme.fg("warning", "unanswered (asked again next round)")
-								: a.kind === "accept"
-									? `accept: ${q.recommendation}`
-									: a.kind === "own"
-										? `wrote: ${a.text}`
-										: "discuss";
-							wrap(" ", `${theme.fg("muted", `Q${i + 1} ${q.title}: `)}${summary}`);
-						});
-						lines.push("");
-						wrap(" ", theme.fg(allAnswered() ? "success" : "dim", "Enter to submit • Esc to cancel"));
-					} else {
+					editor.onSubmit = (value) => {
 						const q = questions[tab];
-						wrap(" ", theme.fg("accent", theme.bold(`Q${tab + 1} - ${q.title}`)));
-						lines.push("");
-						for (const para of q.body.split("\n")) {
-							if (para.trim()) wrap(" ", theme.fg("text", para));
-							else lines.push("");
-						}
-						lines.push("");
-						wrap(` ${theme.fg("muted", "Recommended:")} `, theme.fg("success", q.recommendation));
-						lines.push("");
-						CHOICES.forEach((c, i) => {
-							const sel = i === choice;
-							wrap(sel ? theme.fg("accent", " > ") : "   ", theme.fg(sel ? "accent" : "text", `${i + 1}. ${c}`));
-						});
-						if (editing) {
-							lines.push("");
-							wrap(" ", theme.fg("muted", "Your answer:"));
-							for (const l of editor.render(Math.max(1, w - 2))) lines.push(` ${l}`);
-							wrap(" ", theme.fg("dim", "Enter to save • Esc to go back"));
-						} else {
-							lines.push("");
-							wrap(" ", theme.fg("dim", "Tab/←→ question • ↑↓ or 1-3 choose • Enter confirm • Esc cancel"));
-						}
-					}
-					lines.push(theme.fg("accent", "─".repeat(w)));
-					cached = lines;
-					return lines;
-				}
+						const trimmed = value.trim();
+						editing = false;
+						editor.setText("");
+						if (q && trimmed) {
+							answers.set(q.id, { id: q.id, kind: "own", text: trimmed });
+							advance();
+						} else refresh();
+					};
 
-				return { render, invalidate: () => (cached = undefined), handleInput };
-			});
+					function handleInput(data: string) {
+						if (editing) {
+							if (matchesKey(data, Key.escape)) {
+								editing = false;
+								editor.setText("");
+							} else editor.handleInput(data);
+							refresh();
+							return;
+						}
+						if (matchesKey(data, Key.tab) || matchesKey(data, Key.right)) {
+							tab = (tab + 1) % total;
+							choice = 0;
+							return refresh();
+						}
+						if (matchesKey(data, Key.shift("tab")) || matchesKey(data, Key.left)) {
+							tab = (tab - 1 + total) % total;
+							choice = 0;
+							return refresh();
+						}
+						if (matchesKey(data, Key.escape)) return finish(true);
+						if (tab === questions.length) {
+							// Unanswered questions are allowed: the skill re-asks them next round.
+							if (matchesKey(data, Key.enter)) finish(false);
+							return;
+						}
+						if (matchesKey(data, Key.up)) {
+							choice = Math.max(0, choice - 1);
+							return refresh();
+						}
+						if (matchesKey(data, Key.down)) {
+							choice = Math.min(CHOICES.length - 1, choice + 1);
+							return refresh();
+						}
+						const digit = Number.parseInt(data, 10);
+						if (digit >= 1 && digit <= CHOICES.length) choice = digit - 1;
+						else if (!matchesKey(data, Key.enter)) return;
+						const q = questions[tab];
+						if (choice === 0) answers.set(q.id, { id: q.id, kind: "accept" });
+						else if (choice === 2) answers.set(q.id, { id: q.id, kind: "discuss" });
+						else {
+							editing = true;
+							const prev = answers.get(q.id);
+							editor.setText(prev?.kind === "own" ? prev.text : "");
+							return refresh();
+						}
+						advance();
+					}
+
+					function render(width: number): string[] {
+						if (cached) return cached;
+						const w = Math.max(1, width);
+						const lines: string[] = [];
+						const wrap = (prefix: string, s: string) => {
+							const pw = visibleWidth(prefix);
+							const wrapped = wrapTextWithAnsi(s, Math.max(1, w - pw));
+							wrapped.forEach((l, i) => lines.push((i === 0 ? prefix : " ".repeat(pw)) + l));
+						};
+
+						lines.push(theme.fg("accent", "─".repeat(w)));
+						const tabs = questions.map((q, i) => {
+							const done = answers.has(q.id);
+							const label = ` ${done ? "■" : "□"} Q${i + 1} `;
+							return i === tab ? theme.bg("selectedBg", theme.fg("text", label)) : theme.fg(done ? "success" : "muted", label);
+						});
+						const submit = " ✓ Submit ";
+						tabs.push(tab === questions.length ? theme.bg("selectedBg", theme.fg("text", submit)) : theme.fg("dim", submit));
+						wrap(" ", tabs.join(" "));
+						lines.push("");
+
+						if (tab === questions.length) {
+							wrap(" ", theme.fg("accent", theme.bold("Review this round")));
+							lines.push("");
+							questions.forEach((q, i) => {
+								const a = answers.get(q.id);
+								const summary = !a
+									? theme.fg("warning", "unanswered (asked again next round)")
+									: a.kind === "accept"
+										? `accept: ${q.recommendation}`
+										: a.kind === "own"
+											? `wrote: ${a.text}`
+											: "discuss";
+								wrap(" ", `${theme.fg("muted", `Q${i + 1} ${q.title}: `)}${summary}`);
+							});
+							lines.push("");
+							wrap(" ", theme.fg(allAnswered() ? "success" : "dim", "Enter to submit • Esc to cancel"));
+						} else {
+							const q = questions[tab];
+							wrap(" ", theme.fg("accent", theme.bold(`Q${tab + 1} - ${q.title}`)));
+							lines.push("");
+							for (const para of q.body.split("\n")) {
+								if (para.trim()) wrap(" ", theme.fg("text", para));
+								else lines.push("");
+							}
+							lines.push("");
+							wrap(` ${theme.fg("muted", "Recommended:")} `, theme.fg("success", q.recommendation));
+							lines.push("");
+							CHOICES.forEach((c, i) => {
+								const sel = i === choice;
+								wrap(sel ? theme.fg("accent", " > ") : "   ", theme.fg(sel ? "accent" : "text", `${i + 1}. ${c}`));
+							});
+							if (editing) {
+								lines.push("");
+								wrap(" ", theme.fg("muted", "Your answer:"));
+								for (const l of editor.render(Math.max(1, w - 2))) lines.push(` ${l}`);
+								wrap(" ", theme.fg("dim", "Enter to save • Esc to go back"));
+							} else {
+								lines.push("");
+								wrap(" ", theme.fg("dim", "1-3 answer • ↑↓ Enter choose • Tab/←→ question • Esc cancel"));
+							}
+						}
+						lines.push(theme.fg("accent", "─".repeat(w)));
+						cached = lines;
+						return lines;
+					}
+
+					// A throw inside the dialog would take the whole TUI down; close it and fall back instead.
+					return {
+						render: (width: number) => {
+							try {
+								return render(width);
+							} catch (e) {
+								fail(e);
+								return [];
+							}
+						},
+						invalidate: () => (cached = undefined),
+						handleInput: (data: string) => {
+							try {
+								handleInput(data);
+							} catch (e) {
+								fail(e);
+							}
+						},
+					};
+					});
+			} catch (e) {
+				result = { questions, answers: [], cancelled: false, failed: e instanceof Error ? e.message : String(e) };
+			}
 
 			if (!result) return text("The dialog could not open. Ask this round as plain chat text instead.");
+			if (result.failed) {
+				const partial = result.answers.length ? ` Answers given before it failed:\n${formatAnswers(questions, result.answers)}` : "";
+				return text(`The grill dialog failed (${result.failed}). Ask the remaining questions as plain chat text in the grilling skill's round format.${partial}`, result);
+			}
 			if (result.cancelled) {
 				return text("The user closed the round without submitting. Ask in chat how they want to continue.", result);
 			}
@@ -229,6 +265,7 @@ export default function grillRound(pi: ExtensionAPI) {
 			const d = result.details as RoundResult | undefined;
 			const first = result.content[0];
 			if (!d) return new Text(first?.type === "text" ? first.text : "", 0, 0);
+			if (d.failed) return new Text(theme.fg("warning", `Dialog failed: ${d.failed}`), 0, 0);
 			if (d.cancelled) return new Text(theme.fg("warning", "Round cancelled"), 0, 0);
 			return new Text(formatAnswers(d.questions, d.answers), 0, 0);
 		},
