@@ -8,7 +8,7 @@ It plans and does not build. Every ticket asks a question, and the answer is a d
 
 You invoke this by typing `/skill:wayfinder`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
 
-It is the heaviest flow in the set, so the trigger is narrow. The effort must be larger than one agent session can hold, and the route to the destination must be unclear. The split is session count: `/skill:grill-with-docs` for single-session planning, `/skill:wayfinder` for multi-session planning.
+It is the heaviest flow in the set, so the trigger is narrow. The effort must be larger than one agent session can hold, and the route to the destination must be unclear. The split is session count: `/grill-with-docs` for single-session planning, `/skill:wayfinder` for multi-session planning.
 
 | What you have in front of you | What to run |
 | --- | --- |
@@ -16,7 +16,7 @@ It is the heaviest flow in the set, so the trigger is narrow. The effort must be
 | A greenfield project, or a build spanning many sessions, with the route still unclear | `/skill:wayfinder` |
 | A thread where the deciding is already done | [to-spec](to-spec.md): skip straight past the map |
 | A cleared wayfinder map | [to-spec](to-spec.md), then [to-tickets](to-tickets.md) and [implement](implement.md) |
-| An existing session that has already grown too big | say "hand off to `/skill:wayfinder`" ([handoff](../productivity/handoff.md) bridges into a map as well as out of one) |
+| An existing session that has already grown too big | say "hand off to `/skill:wayfinder`" ([`/eng-handoff`](../productivity/handoff.md) bridges into a map as well as out of one) |
 
 Greenfield is not a requirement. People use wayfinder routinely on legacy and half-built codebases, and it can be more useful there, because much of the fog is "what is already true here" rather than "what should we do".
 
@@ -56,8 +56,8 @@ Research is the only exception to *one ticket per session*.
 
 ## Common questions
 
-**How is this different from `/skill:grill-with-docs`? Which should I start with?**
-Session count, not project size. `/skill:grill-with-docs` is single-session planning; wayfinder is multi-session planning. If you can hold the whole thing in one conversation, grilling is cheaper and better, and wayfinder is slower and denser for that case. The community shorthand is that wayfinder only makes sense if the work does not fit into a single session. This is by far the most-asked wayfinder question. People keep asking it because the skill descriptions do not tell you where your own task sits on that line. You have to judge the session count yourself.
+**How is this different from `/grill-with-docs`? Which should I start with?**
+Session count, not project size. `/grill-with-docs` is single-session planning; wayfinder is multi-session planning. If you can hold the whole thing in one conversation, grilling is cheaper and better, and wayfinder is slower and denser for that case. The community shorthand is that wayfinder only makes sense if the work does not fit into a single session. This is by far the most-asked wayfinder question. People keep asking it because the skill descriptions do not tell you where your own task sits on that line. You have to judge the session count yourself.
 
 **When it asks for the "destination", does it mean the end of this session or the end of everything?**
 The end of the whole map, not just the first session. The question reads ambiguously, but wayfinder is a multi-session tool by definition, so a session-scoped answer never makes sense. Typical destinations are a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) to hand off, a decision to lock before planning starts, a proof of concept, or an in-place change such as a data migration.
@@ -100,4 +100,4 @@ It is this skill. v1.1 renamed it to `wayfinder`, and you invoke it as `/skill:w
 
 `wayfinder` is a **situational on-ramp**, not the default starting point. Most work still starts on the grill-led idea → ship chain. You use wayfinder when the idea is too big to hold in one session. It rejoins that chain at [to-spec](to-spec.md), because a cleared map hands off and does not build.
 
-Most of the work happens in other skills that wayfinder schedules. [grilling](../productivity/grilling.md) and [domain-modeling](domain-modeling.md) resolve the default ticket type, [prototype](prototype.md) resolves the tickets that talk cannot settle, and [research](research.md) runs as a subagent so its reading stays out of your session. [handoff](../productivity/handoff.md) moves work in and out: into a map from a conversation that grew too big, and out of a map when a side quest appears mid-session. For anything else, [skill-router](skill-router.md) routes over the whole set.
+Most of the work happens in other skills that wayfinder schedules. [grilling](../productivity/grilling.md) and [domain-modeling](domain-modeling.md) resolve the default ticket type, [prototype](prototype.md) resolves the tickets that talk cannot settle, and [research](research.md) runs as a subagent so its reading stays out of your session. [`/eng-handoff`](../productivity/handoff.md) moves work in and out: into a map from a conversation that grew too big, and out of a map when a side quest appears mid-session. For anything else, [skill-router](skill-router.md) routes over the whole set.

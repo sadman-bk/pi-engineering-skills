@@ -1,5 +1,5 @@
-// Parses every SKILL.md's frontmatter with `yaml`, the parser the `skills`
-// installer uses, so a skill that would be skipped on install fails here first.
+// Parses every SKILL.md's and prompt template's frontmatter with `yaml`, so a
+// resource pi would skip or misread fails here first.
 import { readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,11 +52,26 @@ for (const file of skillFiles(join(root, "skills"))) {
   }
 }
 
+// Prompt templates: pi lists `description` in `/` completion, and `$@` passes the user's arguments on.
+for (const entry of readdirSync(join(root, "prompts"))) {
+  if (!entry.endsWith(".md")) continue;
+  const where = `prompts/${entry}`;
+  const text = readFileSync(join(root, "prompts", entry), "utf8");
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const doc = match && parseDocument(match[1], { strict: true, uniqueKeys: true });
+  if (!doc || doc.errors.length > 0) {
+    failures.push(`${where}: ${doc ? doc.errors[0].message.split("\n")[0] : "no frontmatter block"}`);
+    continue;
+  }
+  if (typeof doc.toJS()?.description !== "string") failures.push(`${where}: missing \`description\``);
+  if (!/\$@|\$ARGUMENTS|\$\{@/.test(text)) failures.push(`${where}: never uses \`$@\`, so arguments are dropped`);
+}
+
 if (failures.length > 0) {
   console.error(failures.join("\n"));
   console.error(
-    `\n${failures.length} SKILL.md check error(s). For a parse error, quote any value containing ": " or starting with a YAML indicator character.`,
+    `\n${failures.length} check error(s). For a parse error, quote any value containing ": " or starting with a YAML indicator character.`,
   );
   process.exit(1);
 }
-console.log("Every SKILL.md passes.");
+console.log("Every SKILL.md and prompt passes.");

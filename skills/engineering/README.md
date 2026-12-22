@@ -7,7 +7,6 @@ Skills I use daily for code work.
 Reachable only when you type them as `/skill:<name>` (`disable-model-invocation: true`, so pi keeps them out of the model's skill list).
 
 - **[skill-router](./skill-router/SKILL.md)**: Ask which skill or flow fits your situation. A router over the skills in this repo.
-- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[setup-skills](./setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo.

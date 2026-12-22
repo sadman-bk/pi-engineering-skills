@@ -7,7 +7,9 @@ Interview the user relentlessly until you reach a shared understanding. Map this
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Format a round like so:
+Ask each round with the `eng_grill_round` tool: one call carrying the whole frontier, each question with its title, body and recommended answer. The user answers in a dialog, and the result says which recommendations they accepted, which they answered in their own words, and which they want to discuss. Talk through each "discuss" question in chat before treating it as settled.
+
+If the tool is missing, or reports that there is no interactive UI, write the round as text instead, formatted like so:
 
 ```
 ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>

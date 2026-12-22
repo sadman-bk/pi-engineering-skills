@@ -49,12 +49,21 @@ Conventions for every dispatch:
 
 ## Questions to the user
 
-Grilling skills ask their questions in plain chat, in the rhythm each skill sets. They do not route through a structured question tool (see [`.out-of-scope/native-question-tool.md`](../.out-of-scope/native-question-tool.md)).
+Grilling asks each round through the package's `eng_grill_round` tool: one call with the whole frontier, each question carrying a title, a body and the recommended answer. The `grilling` skill owns that instruction; other skills reach it by loading `grilling`, never by calling the tool themselves. When the tool is missing or reports no UI, the round falls back to the plain-chat format in `grilling`'s `SKILL.md`. Other questions a skill asks stay in plain chat, in the rhythm the skill sets.
+
+## Prompts and extension commands
+
+Not every user-invoked entry point is a skill (see [ADR 0004](./adr/0004-prompts-and-extensions.md)):
+
+- A **prompt template** (`prompts/<name>.md`, run as `/<name>`) is for a short user-invoked prompt with no supporting files. Frontmatter is `description` and an optional `argument-hint`; the body ends with `$@` so arguments reach the agent. It loads skills with the same "Load the `x` skill" phrase.
+- An **extension** (`extensions/*.ts`) is for behaviour prose can't do: a UI, or driving pi itself (`ctx.newSession`). Extension command and tool names carry the `eng-` / `eng_` prefix, and each extension that registers a command warns on `session_start` if another source owns the same name.
+
+Prose names prompts as `/<name>` and the handoff command as `/eng-handoff`.
 
 ## pi-native touchpoints worth using
 
 - **Context files**: pi reads `AGENTS.md` (and `CLAUDE.md`) from the agent directory and from the working directory up through its ancestors. Skills that write per-repo config write `AGENTS.md`.
-- **Session commands** the skills may point the human at: `/new` (fresh session), `/fork` and `/tree` (branch the session), `/compact [instructions]`, `/reload` (after editing a skill or `AGENTS.md`).
+- **Session commands** the skills may point the human at: `/new` (fresh session), `/fork` and `/tree` (branch the session), `/compact [instructions]`, `/eng-handoff [focus]`, `/reload` (after editing a skill, prompt or `AGENTS.md`).
 - **Scratch files** go in the OS temp directory (`$TMPDIR`, else `/tmp`), never the workspace, unless the skill says otherwise.
 
 ## Passive vs active domain work

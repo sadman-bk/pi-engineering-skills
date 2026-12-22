@@ -16,20 +16,35 @@
   },
   "license": "MIT",
   "pi": {
+    "extensions": [
+      "./extensions/grill-round.ts",
+      "./extensions/handoff.ts"
+    ],
     "skills": [
       "./skills/engineering",
       "./skills/productivity"
+    ],
+    "prompts": [
+      "./prompts"
     ]
   },
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version",
-    "check-frontmatter": "node scripts/check-frontmatter.mjs"
+    "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "test": "node --test \"extensions/*.test.ts\""
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.30.0",
     "yaml": "^2.9.1"
   },
-  "packageManager": "npm@10.9.4"
+  "packageManager": "npm@10.9.4",
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
 }

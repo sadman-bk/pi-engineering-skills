@@ -12,6 +12,8 @@ In pi, skills run as `/skill:<name>`, which never collides with built-in command
 - Narrow the other package's skills with the object form of its `packages` entry in `settings.json` (`skills` accepts `!pattern` and `-path` exclusions; see pi's Packages docs), or
 - Clone this repo, rename the folder and the `name:` field in your copy, and install the local path.
 
+The package's prompt templates (`/grill-me`, `/grill-with-docs`, `/wait-what`) follow the same rule: pi keeps the first one it finds and warns. Its extension command and tool are already namespaced (`/eng-handoff`, `eng_grill_round`, see [ADR 0004](../.agents/adr/0004-prompts-and-extensions.md)), and the extension warns at startup if another package registers the same command anyway.
+
 If pi gives you no way to choose between two same-named skills, report that to pi.
 
 ## Prior requests (upstream)

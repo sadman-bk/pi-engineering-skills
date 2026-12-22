@@ -24,7 +24,7 @@ The skill rests on three ideas.
 
 The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions the agent can ask yet. A **round** is one frontier, asked in full and answered in full.
 
-Inside a round, every question has a fixed format: numbered and titled behind a `❓`, then the body, then the agent's recommended answer alone on a `➡️` line. This format lets you answer a round by number ("1 yes, 2 the second option, 3 no, here's why") instead of by quoting questions back. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+Inside a round, every question has a fixed shape: a title, a body, and the agent's recommended answer. In an interactive pi session the round opens as a dialog (the package's `eng_grill_round` tool): one tab per question, each offering **accept the recommendation**, **answer in my own words**, or **not sure yet / discuss**, then a review tab before you submit. Anything you mark for discussion is talked through in chat before it counts as settled, and anything you leave unanswered comes back next round. Where there is no dialog (print mode, a subagent, or the extension disabled), the round falls back to chat text: numbered and titled behind a `❓`, then the body, then the recommendation alone on a `➡️` line, which you answer by number ("1 yes, 2 the second option, 3 no, here's why"). The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) (a fresh-context `scout` through the `subagent` tool, so the skill needs [pi-subagents](https://github.com/nicobailon/pi-subagents) installed) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
@@ -74,7 +74,7 @@ This is a real bug, still unfixed, and users report it across models. A skill th
 
 ## It's working if
 
-- A round arrives as a numbered list, each question with its recommendation on a separate `➡️` line, and you can answer the whole round by number.
+- A round arrives as one dialog (or, without a UI, one numbered list), each question with its recommendation, and you answer the whole round in one go.
 - Nothing in a round needs another question in the same round answered first.
 - Later rounds ask things the first round could not have asked.
 - It goes and looks facts up (reading files, dispatching a subagent) rather than asking you something it could have found out.

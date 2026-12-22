@@ -10,7 +10,7 @@ The **phase boundary** is the gap between two phases, and it is the only place t
 | -------------------- | ----------------------------------------------------------------------------- |
 | **Continue**         | Stay in the session. No context switch at all.                                |
 | **`/new`**           | Start a new, empty session from nothing.                                      |
-| **`/skill:handoff`** | Write a portable markdown file and seed a session anywhere with it.           |
+| **`/eng-handoff`**   | Write a portable markdown file and seed a new session with it (here, or anywhere with `pi @<file>`). |
 | **Subagent**         | Send the task to its own fresh context window and get a report back.          |
 | **`/compact`**       | Replace the older history with a summary and carry on in the same session.    |
 
@@ -24,14 +24,14 @@ Work top to bottom at the boundary. The first **yes** wins.
 
 The cost of getting this wrong is one-way. Walk away from a *relevant* context and you lose the **why** behind what you built, and no amount of reading the diff back gets it returned.
 
-**3. Do you need to hand off?** `/skill:handoff` is narrow. You need it only when you are:
+**3. Do you need to hand off?** `/eng-handoff` is narrow. You need it only when you are:
 
 - swapping to a **new agent or machine**, where this session's file won't follow,
 - moving to a **new directory** or repo,
 - sending the work to a **colleague**,
 - or forking a side task you found **mid-phase** without derailing what you're doing, when it wants a clean start rather than a copy of this session.
 
-That list is the whole clause. A side task that wants this session as-is needs no file: `/clone` copies the session into a new one, `/fork` starts one from an earlier message, and `/tree` branches inside this session and offers to summarise the branch you leave. What `/skill:handoff` buys is **portability**: a file that travels. If nothing is travelling, you don't need it.
+That list is the whole clause. A side task that wants this session as-is needs no file: `/clone` copies the session into a new one, `/fork` starts one from an earlier message, and `/tree` branches inside this session and offers to summarise the branch you leave. What `/eng-handoff` buys is **portability**: a file that travels. If nothing is travelling, you don't need it.
 
 **4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** (the `subagent` tool from pi-subagents, with `context: "fresh"`) and leave this session untouched. Automated review is the standard case: the agent reads the diff and reports, and you aren't needed while it does.
 
@@ -46,7 +46,7 @@ Every move except **Continue** turns a **primary source** into a **secondary sou
 | Source                            | Information | Noise | Room to move |
 | --------------------------------- | ----------- | ----- | ------------ |
 | Primary (Continue)                | Full        | Lots  | Little       |
-| Secondary (`/compact`, `/skill:handoff`) | Lossy       | Less  | Lots         |
+| Secondary (`/compact`, `/eng-handoff`) | Lossy       | Less  | Lots         |
 
 This is why question 1 comes first. You only pay the lossiness when staying costs more than it saves.
 

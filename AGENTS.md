@@ -8,9 +8,11 @@ Skills are organized into bucket folders under `skills/`:
 
 This repo is a **pi-only** package. `package.json`'s `pi.skills` lists the **promoted** buckets (`skills/engineering`, `skills/productivity`), so pi ships exactly the skills in those two folders. Every promoted skill must have a reference in the top-level `README.md`. Skills in `misc/`, `in-progress/`, and `deprecated/` must not appear there. [ADR 0003](./.agents/adr/0003-pi-native-package.md) records why.
 
+Besides skills, the package ships **prompt templates** in `prompts/` (thin user-invoked prompts, run as `/<name>`) and **extensions** in `extensions/` (the `eng_grill_round` grilling dialog and the `/eng-handoff` command), listed in `package.json`'s `pi.prompts` and `pi.extensions`. Each one gets a top-level `README.md` entry under **Commands** or **Tool**, and a docs page under `docs/<bucket>/` like a promoted skill. Extension command and tool names carry the `eng-` / `eng_` prefix; prompt names stay plain. [ADR 0004](./.agents/adr/0004-prompts-and-extensions.md) records why. Run `npm test` after touching `extensions/`, and load the package with `pi -e .` to check the extensions register.
+
 Install commands are copied verbatim from [.agents/install-block.md](./.agents/install-block.md).
 
-Skills use pi's own mechanics, never another harness's: skills load each other by reading `SKILL.md` ("Load the `x` skill"), the human runs user-invoked skills as `/skill:<name>`, and delegation uses the `subagent` tool from `pi-subagents`. [.agents/invocation.md](./.agents/invocation.md) holds every convention. Run `npm run check-frontmatter` after touching any `SKILL.md`: it checks frontmatter parses, `name` matches its folder and pi's naming rules, and no skill says "Skill tool".
+Skills use pi's own mechanics, never another harness's: skills load each other by reading `SKILL.md` ("Load the `x` skill"), the human runs user-invoked skills as `/skill:<name>`, and delegation uses the `subagent` tool from `pi-subagents`. [.agents/invocation.md](./.agents/invocation.md) holds every convention. Run `npm run check-frontmatter` after touching any `SKILL.md` or prompt: it checks frontmatter parses, every prompt has a `description`, `name` matches its folder and pi's naming rules, and no skill says "Skill tool".
 
 Each skill entry in the top-level `README.md` must link the skill name to its `SKILL.md`.
 
@@ -20,11 +22,11 @@ Skills in `engineering/` and `productivity/` also have a human-facing docs page 
 
 Every `SKILL.md` is either user-invoked (`disable-model-invocation: true`, reachable only by the human as `/skill:<name>`) or model-invoked (model- or user-reachable). See [.agents/invocation.md](./.agents/invocation.md).
 
-[`skill-router`](./skills/engineering/skill-router/SKILL.md) is the router that maps every user-reachable skill and how they relate. The same trigger that re-syncs a docs page applies to it: whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `skill-router`'s `SKILL.md` and update it so the map stays accurate: a new skill it never mentions, or a stale one it still routes to, is a router that lies.
+[`skill-router`](./skills/engineering/skill-router/SKILL.md) is the router that maps every user-reachable skill, prompt and command, and how they relate. The same trigger that re-syncs a docs page applies to it: whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `skill-router`'s `SKILL.md` and update it so the map stays accurate: a new skill it never mentions, or a stale one it still routes to, is a router that lies.
 
 To try this checkout in your own pi, run `scripts/link-skills.sh`: it installs the repo as a local pi package, so edits show up after `/reload`. Load an `in-progress/` skill for one run with `pi --skill skills/in-progress/<name>`.
 
-No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
+No em-dashes anywhere in this repo's prose (`SKILL.md` files, prompts, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
 
 Every skill that dispatches a subagent passes `context: "fresh"` explicitly. Some pi-subagents agents (`oracle`, for one) and user settings (`defaultSubagentContext`) fork the parent conversation by default, and a fork inherits the parent's context, which is what the subagent was meant to escape.
 

@@ -15,7 +15,7 @@ pi install git:github.com/sadman-bk/pi-engineering-skills
 pi install npm:pi-subagents
 ```
 
-The first line installs the skills. Only the promoted `engineering/` and `productivity/` buckets load, because `package.json`'s `pi.skills` lists just those two. The second installs [pi-subagents](https://github.com/nicobailon/pi-subagents), which provides the `subagent` tool that `code-review`, `implement-spec`, `wayfinder`, `research` and the other delegating skills use. Run `/reload` in an open session, or start a new one.
+The first line installs the package: the skills, three prompt commands (`/grill-me`, `/grill-with-docs`, `/wait-what`) and two small extensions (the interactive grilling dialog and `/eng-handoff`). Only the promoted `engineering/` and `productivity/` skill buckets load, because `package.json`'s `pi.skills` lists just those two. The second installs [pi-subagents](https://github.com/nicobailon/pi-subagents), which provides the `subagent` tool that `code-review`, `implement-spec`, `wayfinder`, `research` and the other delegating skills use. Run `/reload` in an open session, or start a new one.
 
 `pi update` pulls new releases. Add `-l` to either `pi install` to install for the current project only (written to `.pi/settings.json`).
 
@@ -31,7 +31,7 @@ It records the answers in your repo's `AGENTS.md` and `docs/agents/`, where pi a
 
 ### 3. Bam - you're ready to go.
 
-Type `/skill:` to see every skill. Not sure which one fits? Run `/skill:skill-router` and describe your situation.
+Type `/` to see every command, or `/skill:` for just the skills. Not sure which one fits? Run `/skill:skill-router` and describe your situation.
 
 ## Why These Skills Exist
 
@@ -49,10 +49,10 @@ This is just the same in the AI age. There is a communication gap between you an
 
 **The Fix** is to use:
 
-- [`/skill:grill-me`](./skills/productivity/grill-me/SKILL.md) - for non-code uses
-- [`/skill:grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md) - same as [`/skill:grill-me`](./skills/productivity/grill-me/SKILL.md), but adds more goodies (see below)
+- [`/grill-me`](./prompts/grill-me.md) - for non-code uses
+- [`/grill-with-docs`](./prompts/grill-with-docs.md) - same as [`/grill-me`](./prompts/grill-me.md), but adds more goodies (see below)
 
-These are my most popular skills. They help you align with the agent before you get started, and think deeply about the change you're making. Use them _every_ time you want to make a change.
+These are my most popular commands. Both run the `grilling` skill, which asks each round in an interactive dialog: accept the recommended answer, answer in your own words, or flag a question to discuss. They help you align with the agent before you get started, and think deeply about the change you're making. Use them _every_ time you want to make a change.
 
 ### #2: The Agent Is Way Too Verbose
 
@@ -80,7 +80,7 @@ This concision pays off session after session.
 
 </details>
 
-This is built into [`/skill:grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md). It's a grilling session, but that helps you build a shared language with the AI, and document hard-to-explain decisions in ADR's.
+This is built into [`/grill-with-docs`](./prompts/grill-with-docs.md). It's a grilling session, but that helps you build a shared language with the AI, and document hard-to-explain decisions in ADR's.
 
 It's hard to explain how powerful this is. It might be the single coolest technique in this repo. Try it, and see.
 
@@ -135,16 +135,34 @@ Software engineering fundamentals matter more than ever. These skills are my bes
 
 ## Reference
 
-These split on one axis: who can invoke them. **User-invoked** skills are reachable only when you type them (e.g. `/skill:grill-me`), because `disable-model-invocation: true` keeps them out of the model's skill list; their job is to orchestrate. **Model-invoked** skills can be invoked by you _or_ loaded automatically by the agent when the task fits; they hold the reusable discipline. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one.
+The package ships three kinds of entry point: **commands** you type, **skills** and one **tool** the agent uses.
 
-### Engineering
+### Commands
+
+Prompt templates (`prompts/`) and extension commands (`extensions/`). Type them; the agent never reaches for them on its own.
+
+- **[`/grill-me`](./prompts/grill-me.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved.
+- **[`/grill-with-docs`](./prompts/grill-with-docs.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
+- **[`/wait-what`](./prompts/wait-what.md)**: Fire this the moment a message doesn't land. The agent re-pitches it with the context you're missing, in plain English, using your `GLOSSARY.md` vocabulary.
+- **[`/eng-handoff`](./extensions/handoff.ts)**: Write a handoff of the current conversation to a temp file and open a new session with it in the editor, ready to review and send. The file travels to another directory, machine or colleague.
+
+Extension names carry an `eng-`/`eng_` prefix so they don't collide with other packages; if another package registers `/eng-handoff` anyway, you get a warning at startup.
+
+### Tool
+
+- **[`eng_grill_round`](./extensions/grill-round.ts)**: The interactive dialog the `grilling` skill asks each round through. Every question shows its body and the recommended answer; you accept it, answer in your own words, or flag it to discuss. Without a UI (print mode, subagents) grilling falls back to plain chat.
+
+### Skills
+
+Skills split on one axis: who can invoke them. **User-invoked** skills are reachable only when you type them (e.g. `/skill:triage`), because `disable-model-invocation: true` keeps them out of the model's skill list; their job is to orchestrate. **Model-invoked** skills can be invoked by you _or_ loaded automatically by the agent when the task fits; they hold the reusable discipline. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one.
+
+#### Engineering
 
 Skills I use daily for code work.
 
 **User-invoked**
 
 - **[skill-router](./skills/engineering/skill-router/SKILL.md)**: Ask which skill or flow fits your situation. A router over the skills in this repo.
-- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[setup-skills](./skills/engineering/setup-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
@@ -167,19 +185,16 @@ Skills I use daily for code work.
 - **[pr](./skills/engineering/pr/SKILL.md)**: The shape a pull request body should take: a summary as the smallest visual that makes the change clear, before/after evidence that it works, and a merge-danger call (one-way or two-way door, plus blast radius).
 - **[wizard](./skills/engineering/wizard/SKILL.md)**: Generate an interactive bash wizard that walks a human through steps only they can perform: provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover.
 
-### Productivity
+#### Productivity
 
 General workflow tools, not code-specific.
 
 **User-invoked**
 
-- **[grill-me](./skills/productivity/grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved.
-- **[handoff](./skills/productivity/handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.
 - **[teach](./skills/productivity/teach/SKILL.md)**: Teach the user a new skill or concept over multiple sessions, using the current directory as a stateful teaching workspace.
 - **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**: Turn a decision you can't answer alone into a Markdown questionnaire for the one person who can, filled in async, or together over a meeting. It grills you about the send (who it's for, what you need back), not the subject.
-- **[wait-what](./skills/productivity/wait-what/SKILL.md)**: Fire this the moment a message doesn't land. The agent re-pitches it with the context you're missing, in plain English, using your `GLOSSARY.md` vocabulary.
 
 **Model-invoked**
 
-- **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
+- **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `/grill-me`, `/grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, `AGENTS.md`, and any doc an agent reaches by a pointer.

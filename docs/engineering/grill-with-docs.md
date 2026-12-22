@@ -6,7 +6,7 @@ It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Ever
 
 ## When to reach for it
 
-You invoke this by typing `/skill:grill-with-docs`, and the agent won't reach for it on its own.
+You invoke this by typing `/grill-with-docs`, and the agent won't reach for it on its own.
 
 Reach for it at the start of a change, in a repo, when the plan is still fuzzy and the words for the thing are not settled yet. It is the single-session tool. Which grilling skill you want depends on what is in front of you:
 
@@ -18,13 +18,13 @@ Reach for it at the start of a change, in a repo, when the plan is still fuzzy a
 | A repo with no domain docs at all, and no particular feature in mind | `grill-with-docs`, aimed at the repo rather than a change |
 | A decision blocked on knowledge in someone else's head | [to-questionnaire](../productivity/to-questionnaire.md) |
 
-The wayfinder split comes down to session count: `/skill:grill-with-docs` for single-session planning, `/skill:wayfinder` for multi-session planning.
+The wayfinder split comes down to session count: `/grill-with-docs` for single-session planning, `/skill:wayfinder` for multi-session planning.
 
 ## Prerequisites
 
 The skill writes into your repo, so you need to be somewhere it is safe to write. Resolved terms go to a `GLOSSARY.md` glossary at the root, or to the relevant context's `GLOSSARY.md`, if a `GLOSSARY-MAP.md` at the root marks the repo as multi-context. Decisions go to `docs/adr/`. The skill creates both only when it needs them. Nothing exists until the first term or decision is settled, so you set up nothing in advance.
 
-It also needs two other skills present, because its own `SKILL.md` is one line that delegates to them. [grilling](../productivity/grilling.md) supplies the interview, and [domain-modeling](domain-modeling.md) supplies the writing. If you narrow the package down to `grill-with-docs` alone (in `pi config` or a package filter in your settings), you get a skill that does not work.
+It also needs two other skills present, because `/grill-with-docs` is a one-line prompt template that delegates to them. [grilling](../productivity/grilling.md) supplies the interview, and [domain-modeling](domain-modeling.md) supplies the writing. If you filter those two skills out of the package (in `pi config` or a package filter in your settings), you get a command that does not work.
 
 ## The paper trail
 
@@ -49,7 +49,7 @@ Scope decides it. Use this for anything you can settle in one session; use [wayf
 There are two known causes. The first is that nothing qualified. ADRs need all three gates, and a session about a change with no new vocabulary has nothing to write. The second is a real bug. When the skill runs inside another orchestration layer (a spec-driven-development wrapper, a multi-agent framework, a rule that invokes it as a step in someone else's pipeline), users report that the file-writing half silently does not happen, while the interview still runs. The bug is filed and unfixed. If you are in that setup, check the working directory before you trust the session's output.
 
 **It asked everything at once, with no recommendations, and never mentioned `GLOSSARY.md`.**
-That is the skill failing to load its two dependencies. Because `SKILL.md` is a one-line delegation, an agent that does not pick up [grilling](../productivity/grilling.md) and [domain-modeling](domain-modeling.md) guesses at what grilling means, and you get every question at once with no structure. Partial loading is more confusing. `grilling` loads, `domain-modeling` does not, and you get a good interview with no paper trail. How often it happens depends on the model and the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level, and it is the most reported problem with this skill. If you suspect it, look for the agent's `read` calls on each skill's `SKILL.md`, or ask it directly which skills it loaded.
+That is the agent failing to load the two skills. Because the prompt is a one-line delegation, an agent that does not pick up [grilling](../productivity/grilling.md) and [domain-modeling](domain-modeling.md) guesses at what grilling means, and you get every question at once with no structure. Partial loading is more confusing. `grilling` loads, `domain-modeling` does not, and you get a good interview with no paper trail. How often it happens depends on the model and the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level, and it is the most reported problem with this command. If you suspect it, look for the agent's `read` calls on each skill's `SKILL.md`, or ask it directly which skills it loaded.
 
 **Where did all my other decisions go?**
 Into the conversation only. This is the most serious open complaint about the skill. The glossary is not a spec, most answers do not earn an ADR, and no record links each resolved answer to a spec, a ticket and a test. Later steps soften precise answers (ordering guarantees, negative requirements, numeric defaults) into weaker prose, and the result can look complete while missing the thing you decided. For now, keep the session and feed it straight to [to-spec](to-spec.md). Then re-read the spec against your own answers rather than assuming it captured them.

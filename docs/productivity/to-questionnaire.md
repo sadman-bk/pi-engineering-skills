@@ -57,7 +57,7 @@ The document tells them to say so. It explicitly asks for "I don't know" and par
 **Does it send it anywhere (Slack, an issue tracker, email)?**
 No. It writes a Markdown file in the current directory and tells you the path. Delivery is yours: paste it into a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), drop it in a Slack thread, attach it to an email, or open it on a shared screen and work through it live. People have done all four by hand.
 
-**Isn't this just `/skill:grill-me` in batch mode?**
+**Isn't this just `/grill-me` in batch mode?**
 No. `grill-me` already asks in **rounds**. It asks the whole frontier of open questions at once, then recomputes it from your answers, so it already meets the "give me all the questions at once" need. `to-questionnaire` differs on another axis. It is about whose head the answers are in, not how the questions are delivered. To answer them yourself faster, use `grill-me`. To get them out of someone else, use this.
 
 **Couldn't I just ask the agent for this without a skill?**
