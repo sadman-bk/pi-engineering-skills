@@ -17,7 +17,7 @@ The package ships three pi resource types, not only skills: prompt templates in 
 pi resolves name clashes differently per resource type:
 
 - Two extension commands with one name both stay, renamed `/x:1` and `/x:2`, so neither answers to `/x`.
-- A second extension tool with a taken name fails to load.
+- A second extension tool with a taken name is reported as an extension error, and the first registration wins.
 - Prompt templates and skills: the first one found wins, with a startup warning.
 
 So extension commands and tools carry an `eng-` / `eng_` prefix (`/eng-handoff`, `eng_grill_round`), matching how other pi packages namespace theirs. The extension also warns at session start when another source registers one of its command names. Prompt templates keep plain names (`/grill-me`): pi resolves those visibly, and a user's own prompt of the same name can win on purpose.
@@ -27,3 +27,5 @@ So extension commands and tools carry an `eng-` / `eng_` prefix (`/eng-handoff`,
 - `package.json` lists `pi.extensions` and `pi.prompts`, and declares pi's host packages as `"*"` peer dependencies. Because the package now loads an extension, pi shows its `CHANGELOG.md` on update.
 - The extensions import pi's TUI API, so a pi release can break them. Prompts and skills carry no such risk. Three things contain it: `npm run typecheck` and `npm test` (which drives the real dialog with pi-tui's own `Editor` and key parsing) run in CI, and weekly against the newest pi release; the dialog catches its own errors and tells the agent to fall back to chat instead of taking the TUI down; and if the extension fails to load at all, the tool is simply missing and the `grilling` skill already falls back. The two extensions load separately, so a break in one leaves the other working.
 - `.out-of-scope/native-question-tool.md` is withdrawn.
+- The extensions lean on pi rather than reimplementing it: the dialog reads the user's keybindings (`tui.select.*`), reports pi as blocked on a question, passes focus to its editor, closes on an agent abort, runs one at a time (`executionMode: "sequential"`) and is callable by the model only, not from codemode (`exposure: "model-only"`). Bad input throws, so pi marks the call as an error. `/eng-handoff` takes the conversation from `buildSessionProjection()`, lists only skills the model may load, and records its model call with `pi.appendUsage`. Neither adds a `promptSnippet`: the `grilling` skill names the tool, and a snippet would cost tokens in every session.
+- Repo tooling is TypeScript run by Node's type stripping (`scripts/*.ts`), type-checked with the extensions.

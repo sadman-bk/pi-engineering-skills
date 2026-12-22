@@ -2,7 +2,7 @@
 // API change fails here instead of in a user's grilling session.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { getKeybindings, visibleWidth } from "@earendil-works/pi-tui";
 import grillRound from "./grill-round.ts";
 
 const questions = [
@@ -20,7 +20,7 @@ function loadTool() {
 const theme = { fg: (_c: string, s: string) => s, bg: (_c: string, s: string) => s, bold: (s: string) => s };
 
 /** Run the tool with a fake TUI host that renders, then feeds `keys` one at a time. */
-async function run(keys: string[], opts: { mode?: string; brokenTheme?: boolean } = {}) {
+async function run(keys: string[], opts: { mode?: string; brokenTheme?: boolean; signal?: AbortSignal } = {}) {
 	const screens: string[] = [];
 	const ctx = {
 		mode: opts.mode ?? "tui",
@@ -30,7 +30,7 @@ async function run(keys: string[], opts: { mode?: string; brokenTheme?: boolean 
 					const tui = { requestRender: () => {}, terminal: { rows: 40, columns: 100 } };
 					// A theme that throws stands in for a pi API that changed under the dialog.
 					const t = opts.brokenTheme ? { ...theme, fg: () => { throw new Error("fg is gone"); } } : theme;
-					const comp = factory(tui, t, {}, resolve);
+					const comp = factory(tui, t, getKeybindings(), resolve);
 					screens.push(comp.render(100).join("\n"));
 					for (const k of keys) {
 						comp.handleInput(k);
@@ -39,7 +39,7 @@ async function run(keys: string[], opts: { mode?: string; brokenTheme?: boolean 
 				}),
 		},
 	};
-	const res = await loadTool().execute("id", { questions }, undefined, undefined, ctx);
+	const res = await loadTool().execute("id", { questions }, opts.signal, undefined, ctx);
 	return { text: res.content[0].text as string, details: res.details, screens };
 }
 
@@ -58,10 +58,24 @@ test("lines never exceed the width", async () => {
 	for (const s of screens) for (const l of s.split("\n")) assert.ok(visibleWidth(l) <= 100, `too wide: ${visibleWidth(l)}`);
 });
 
-test("escape cancels", async () => {
-	const { text, details } = await run(["\u001b"]);
+test("the user's cancel keys close the round", async () => {
+	for (const key of ["\u001b", "\u0003"]) {
+		const { text, details } = await run([key]);
+		assert.equal(details.cancelled, true);
+		assert.match(text, /closed the round/);
+	}
+});
+
+test("an agent abort closes the dialog", async () => {
+	const ac = new AbortController();
+	setTimeout(() => ac.abort(), 10);
+	const { details } = await run([], { signal: ac.signal });
 	assert.equal(details.cancelled, true);
-	assert.match(text, /closed the round/);
+});
+
+test("invalid rounds are tool errors", async () => {
+	const ctx = { mode: "tui", ui: { custom: () => assert.fail("dialog opened") } };
+	await assert.rejects(loadTool().execute("id", { questions: [] }, undefined, undefined, ctx));
 });
 
 test("no TUI falls back to chat", async () => {

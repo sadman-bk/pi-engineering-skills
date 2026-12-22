@@ -45,22 +45,26 @@ export default function grillRound(pi: ExtensionAPI) {
 		label: "Grill round",
 		description: DESCRIPTION,
 		parameters: Params,
+		// One dialog at a time, and only the model may open it (not a codemode script).
+		executionMode: "sequential",
+		exposure: "model-only",
 
-		async execute(_id, params, _signal, _onUpdate, ctx) {
+		async execute(_id, params, signal, _onUpdate, ctx) {
 			if (ctx.mode !== "tui") {
 				return text("No interactive UI here. Ask this round as plain chat text in the grilling skill's round format.");
 			}
-			const questions = params.questions as GrillQuestion[];
+			const questions: GrillQuestion[] = params.questions;
 			const invalid = validateRound(questions);
-			if (invalid) return text(`Error: ${invalid}`);
+			if (invalid) throw new Error(invalid);
 
 			let result: RoundResult | undefined;
 			try {
-				result = await ctx.ui.custom<RoundResult>((tui, theme, _kb, done) => {
+				result = await ctx.ui.custom<RoundResult>((tui, theme, kb, done) => {
 					let tab = 0; // questions.length is the Submit tab
 					let choice = 0;
 					let editing = false;
 					let cached: string[] | undefined;
+					let cachedWidth = 0;
 					const answers = new Map<string, GrillAnswer>();
 					const editorTheme: EditorTheme = {
 						borderColor: (s) => theme.fg("accent", s),
@@ -87,6 +91,8 @@ export default function grillRound(pi: ExtensionAPI) {
 					};
 					const finish = (cancelled: boolean) => close({ cancelled });
 					const fail = (e: unknown) => close({ cancelled: false, failed: e instanceof Error ? e.message : String(e) });
+					signal?.addEventListener("abort", () => finish(true), { once: true });
+					if (signal?.aborted) finish(true);
 					const allAnswered = () => questions.every((q) => answers.has(q.id));
 					const advance = () => {
 						tab = Math.min(tab + 1, questions.length);
@@ -108,7 +114,7 @@ export default function grillRound(pi: ExtensionAPI) {
 
 					function handleInput(data: string) {
 						if (editing) {
-							if (matchesKey(data, Key.escape)) {
+							if (kb.matches(data, "tui.select.cancel")) {
 								editing = false;
 								editor.setText("");
 							} else editor.handleInput(data);
@@ -125,23 +131,23 @@ export default function grillRound(pi: ExtensionAPI) {
 							choice = 0;
 							return refresh();
 						}
-						if (matchesKey(data, Key.escape)) return finish(true);
+						if (kb.matches(data, "tui.select.cancel")) return finish(true);
 						if (tab === questions.length) {
 							// Unanswered questions are allowed: the skill re-asks them next round.
-							if (matchesKey(data, Key.enter)) finish(false);
+							if (kb.matches(data, "tui.select.confirm")) finish(false);
 							return;
 						}
-						if (matchesKey(data, Key.up)) {
+						if (kb.matches(data, "tui.select.up")) {
 							choice = Math.max(0, choice - 1);
 							return refresh();
 						}
-						if (matchesKey(data, Key.down)) {
+						if (kb.matches(data, "tui.select.down")) {
 							choice = Math.min(CHOICES.length - 1, choice + 1);
 							return refresh();
 						}
 						const digit = Number.parseInt(data, 10);
 						if (digit >= 1 && digit <= CHOICES.length) choice = digit - 1;
-						else if (!matchesKey(data, Key.enter)) return;
+						else if (!kb.matches(data, "tui.select.confirm")) return;
 						const q = questions[tab];
 						if (choice === 0) answers.set(q.id, { id: q.id, kind: "accept" });
 						else if (choice === 2) answers.set(q.id, { id: q.id, kind: "discuss" });
@@ -155,7 +161,7 @@ export default function grillRound(pi: ExtensionAPI) {
 					}
 
 					function render(width: number): string[] {
-						if (cached) return cached;
+						if (cached && cachedWidth === width) return cached;
 						const w = Math.max(1, width);
 						const lines: string[] = [];
 						const wrap = (prefix: string, s: string) => {
@@ -218,11 +224,16 @@ export default function grillRound(pi: ExtensionAPI) {
 						}
 						lines.push(theme.fg("accent", "─".repeat(w)));
 						cached = lines;
+						cachedWidth = width;
 						return lines;
 					}
 
 					// A throw inside the dialog would take the whole TUI down; close it and fall back instead.
 					return {
+						// Pass focus on, so the editor places the hardware cursor (IME candidate windows).
+						set focused(v: boolean) {
+							editor.focused = v;
+						},
 						render: (width: number) => {
 							try {
 								return render(width);
@@ -240,7 +251,7 @@ export default function grillRound(pi: ExtensionAPI) {
 							}
 						},
 					};
-					});
+					}, { blocked: { kind: "question", message: "Grill round" } });
 			} catch (e) {
 				result = { questions, answers: [], cancelled: false, failed: e instanceof Error ? e.message : String(e) };
 			}
@@ -261,12 +272,13 @@ export default function grillRound(pi: ExtensionAPI) {
 			return new Text(theme.fg("toolTitle", theme.bold("grill round ")) + theme.fg("muted", `${n} question${n === 1 ? "" : "s"}`), 0, 0);
 		},
 
-		renderResult(result, _options, theme) {
+		renderResult(result, { expanded }, theme) {
 			const d = result.details as RoundResult | undefined;
 			const first = result.content[0];
 			if (!d) return new Text(first?.type === "text" ? first.text : "", 0, 0);
 			if (d.failed) return new Text(theme.fg("warning", `Dialog failed: ${d.failed}`), 0, 0);
 			if (d.cancelled) return new Text(theme.fg("warning", "Round cancelled"), 0, 0);
+			if (!expanded) return new Text(theme.fg("muted", `${d.answers.length}/${d.questions.length} answered`), 0, 0);
 			return new Text(formatAnswers(d.questions, d.answers), 0, 0);
 		},
 	});

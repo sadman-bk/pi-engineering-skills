@@ -7,7 +7,7 @@ import { parseDocument } from "yaml";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-function* skillFiles(dir) {
+function* skillFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* skillFiles(path);
@@ -15,7 +15,7 @@ function* skillFiles(dir) {
   }
 }
 
-const failures = [];
+const failures: string[] = [];
 
 for (const file of skillFiles(join(root, "skills"))) {
   const where = relative(root, file);
@@ -29,7 +29,7 @@ for (const file of skillFiles(join(root, "skills"))) {
     failures.push(`${where}: ${doc.errors[0].message.split("\n")[0]}`);
     continue;
   }
-  const data = doc.toJS();
+  const data = doc.toJS() as Record<string, unknown> | null;
   for (const key of ["name", "description"]) {
     if (typeof data?.[key] !== "string" || data[key].trim() === "") {
       failures.push(`${where}: missing \`${key}\``);

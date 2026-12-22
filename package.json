@@ -32,9 +32,10 @@
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version",
-    "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "check-frontmatter": "node scripts/check-frontmatter.ts",
     "test": "node --test --test-timeout=10000 \"extensions/*.test.ts\"",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "link": "node scripts/link-skills.ts"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",

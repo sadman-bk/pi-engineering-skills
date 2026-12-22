@@ -4,9 +4,8 @@
  * directory, machine or colleague. Adapted from pi's examples/extensions/handoff.ts.
  */
 
-import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import { type Message, uuidv7 } from "@earendil-works/pi-ai";
-import type { ExtensionAPI, SessionEntry } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { BorderedLoader, convertToLlm, serializeConversation } from "@earendil-works/pi-coding-agent";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,46 +23,24 @@ const SYSTEM_PROMPT = `You write handoff documents. Given a conversation and the
 
 Output only the document, with no preamble.`;
 
-function entryToMessage(entry: SessionEntry): AgentMessage | undefined {
-	if (entry.type === "message") return entry.message;
-	if (entry.type === "compaction") {
-		return {
-			role: "compactionSummary",
-			summary: entry.summary,
-			tokensBefore: entry.tokensBefore,
-			timestamp: new Date(entry.timestamp).getTime(),
-		};
-	}
-	return undefined;
-}
-
-// The branch as the model sees it: after the latest compaction, its summary plus the kept entries.
-function handoffMessages(branch: SessionEntry[]): AgentMessage[] {
-	const at = branch.findLastIndex((e) => e.type === "compaction");
-	if (at < 0) return branch.map(entryToMessage).filter((m) => m !== undefined);
-	const compaction = branch[at];
-	const kept = compaction.type === "compaction" ? branch.findIndex((e) => e.id === compaction.firstKeptEntryId) : -1;
-	return [compaction, ...(kept >= 0 ? branch.slice(kept, at) : []), ...branch.slice(at + 1)]
-		.map(entryToMessage)
-		.filter((m) => m !== undefined);
-}
-
 export default function handoff(pi: ExtensionAPI) {
-	pi.on("session_start", (_event, ctx) => warnOnClash(pi, ctx, [COMMAND]));
+	// Commands only change at startup and /reload, not on a session switch.
+	pi.on("session_start", (event, ctx) => {
+		if (event.reason === "startup" || event.reason === "reload") warnOnClash(pi, ctx, [COMMAND]);
+	});
 
 	pi.registerCommand(COMMAND, {
 		description: "Hand the conversation off to a new session (optional: what the next session is for)",
 		handler: async (args, ctx) => {
 			if (ctx.mode !== "tui") return ctx.ui.notify(`/${COMMAND} needs interactive mode`, "error");
 			if (!ctx.model) return ctx.ui.notify("No model selected", "error");
-			const messages = handoffMessages(ctx.sessionManager.getBranch());
+			// The branch as the model sees it: compaction-aware, with branch summaries and custom messages.
+			const messages = ctx.sessionManager.buildSessionProjection().messages;
 			if (messages.length === 0) return ctx.ui.notify("No conversation to hand off", "error");
 
 			const focus = args.trim() || "Continue the current work.";
-			const skills = pi
-				.getCommands()
-				.filter((c) => c.source === "skill")
-				.map((c) => c.name.replace(/^skill:/, ""));
+			// Only skills the next agent can load itself; user-invoked ones are the human's to run.
+			const skills = (ctx.getSystemPromptOptions().skills ?? []).filter((s) => !s.disableModelInvocation).map((s) => s.name);
 			const conversation = serializeConversation(convertToLlm(messages));
 			const parentSession = ctx.sessionManager.getSessionFile();
 
@@ -82,18 +59,15 @@ export default function handoff(pi: ExtensionAPI) {
 				};
 				ctx.modelRegistry
 					.complete(ctx.model!, { systemPrompt: SYSTEM_PROMPT, messages: [user] }, { signal: loader.signal, cacheRetention: "none", sessionId: uuidv7() })
-					.then((r) =>
-						done(
-							r.stopReason === "aborted"
-								? null
-								: r.content
-										.filter((c): c is { type: "text"; text: string } => c.type === "text")
-										.map((c) => c.text)
-										.join("\n"),
-						),
-					)
+					.then((r) => {
+						pi.appendUsage({ kind: "handoff", provider: r.provider, model: r.model, usage: r.usage });
+						if (r.stopReason === "error") throw new Error(r.errorMessage ?? "model error");
+						if (r.stopReason === "aborted") return done(null);
+						const text = r.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("\n");
+						done(text.trim() ? text : null);
+					})
 					.catch((err) => {
-						console.error(`/${COMMAND} failed:`, err);
+						ctx.ui.notify(`/${COMMAND} failed: ${err instanceof Error ? err.message : String(err)}`, "error");
 						done(null);
 					});
 				return loader;

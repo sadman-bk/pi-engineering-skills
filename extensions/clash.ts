@@ -1,7 +1,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 // Warn when another package registers one of our command names: pi keeps both as `/x:1` and `/x:2`
-// without saying why. A duplicate tool name needs no check, because pi refuses to load the second one.
+// without saying why. A duplicate tool name needs no check: pi keeps the first and reports the conflict itself.
 export function warnOnClash(
 	pi: ExtensionAPI,
 	ctx: ExtensionContext,
