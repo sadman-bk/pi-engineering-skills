@@ -35,6 +35,8 @@ Type `/` to see every command, or `/skill:` for just the skills. Not sure which 
 
 ## Why These Skills Exist
 
+This section is Matt Pocock's, kept from the upstream README: "I" and "my" are him.
+
 These skills fix common failure modes of coding agents.
 
 ### #1: The Agent Didn't Do What I Want

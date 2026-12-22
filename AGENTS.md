@@ -24,7 +24,7 @@ Every `SKILL.md` is either user-invoked (`disable-model-invocation: true`, reach
 
 [`skill-router`](./skills/engineering/skill-router/SKILL.md) is the router that maps every user-reachable skill, prompt and command, and how they relate. The same trigger that re-syncs a docs page applies to it: whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `skill-router`'s `SKILL.md` and update it so the map stays accurate: a new skill it never mentions, or a stale one it still routes to, is a router that lies.
 
-To try this checkout in your own pi, run `npm run link`: it installs the repo as a local pi package, so edits show up after `/reload`. Load an `in-progress/` skill for one run with `pi --skill skills/in-progress/<name>`.
+To try this checkout in your own pi, run `npm run link`: it installs the repo as a local pi package, so edits show up after `/reload`. If you also installed the package from git, remove that first (`pi remove git:github.com/sadman-bk/pi-engineering-skills`): both copies would load, and pi keeps only the first of each duplicate skill. Load an `in-progress/` skill for one run with `pi --skill skills/in-progress/<name>`.
 
 No em-dashes anywhere in this repo's prose (`SKILL.md` files, prompts, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
 

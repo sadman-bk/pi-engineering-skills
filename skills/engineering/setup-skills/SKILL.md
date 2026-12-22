@@ -109,6 +109,8 @@ Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.
 
 When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
 
+On GitHub, whether or not Section B ran, also create any of the five `wayfinder:` labels the repo lacks (`map`, `research`, `prototype`, `grilling`, `task`): `gh issue create --label` fails on a label the repo lacks, and `wayfinder` creates its issues that way.
+
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker

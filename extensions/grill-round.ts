@@ -19,7 +19,7 @@ const Params = Type.Object({
 			id: Type.String({ description: "Short stable id, e.g. 'storage'" }),
 			title: Type.String({ description: "Question title, a few words" }),
 			body: Type.String({ description: "Question body; may span paragraphs and list choices" }),
-			recommendation: Type.String({ description: "Your recommended answer, worded so accepting it is a yes" }),
+			recommendation: Type.String({ description: "Your recommended answer, stated as the answer itself (\"SQLite, one file per user\"), not as \"Yes: ...\"" }),
 		}),
 		{ description: "The whole frontier for this round" },
 	),

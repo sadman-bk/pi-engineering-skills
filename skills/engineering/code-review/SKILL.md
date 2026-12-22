@@ -31,7 +31,7 @@ Look for the originating spec, in this order:
 1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** subagent will skip and report "no spec available".
+4. If nothing is found, ask the user where the spec is, and wait for the answer before launching any subagent. If they say there isn't one, the **Spec** subagent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
@@ -84,7 +84,7 @@ subagent({
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
 
-If the spec is missing, skip the Spec subagent (launch only the Standards `reviewer`) and note this in the final report.
+If the user confirms there is no spec, skip the Spec subagent (launch only the Standards `reviewer`) and note this in the final report.
 
 ### 5. Aggregate
 

@@ -62,12 +62,9 @@ The direct answer after v1.1 was yes. The skill's own closing message is softer.
 
 Whichever the repo already has. pi reads both, so the rule is "edit `AGENTS.md` if it exists, else `CLAUDE.md`", and it never creates a second file next to the one that is there. If neither exists, it creates `AGENTS.md` without asking. Upstream, this rule was a known source of confusion, because other agents read only one of the two files; on pi either works. pi loads context files at startup, so run `/reload` after setup to pick up the new block.
 
-**It didn't create my triage labels.**
+**Does it create my labels?**
 
-It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/skill:triage` which strings in your tracker correspond to the five canonical roles. It does not run `gh label create`. On a fresh GitHub repo the labels do not exist yet, and users have filed this as a bug more than once. Two consequences:
-
-- If your tracker already uses the canonical names, the mapping is an identity table and there is nothing to configure. That is the intended common case, not a missing step.
-- This skill does not create [wayfinder](wayfinder.md)'s `wayfinder:map` and `wayfinder:<type>` labels either, and `gh issue create --label <missing>` fails instead of creating the label. Create them by hand before the first wayfinder run on a GitHub repo.
+On GitHub and GitLab, yes: after you confirm the draft it creates each triage label the tracker lacks (`gh label create` / `glab label create`). On GitHub it also creates [wayfinder](wayfinder.md)'s `wayfinder:map` and `wayfinder:<type>` labels, because `gh issue create --label <missing>` fails instead of creating the label. Users filed the missing labels as a bug more than once before this. `docs/agents/triage-labels.md` itself is only a *mapping*: it tells `/skill:triage` which strings in your tracker correspond to the five canonical roles. If your tracker already uses the canonical names, it is an identity table, which is the intended common case.
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
