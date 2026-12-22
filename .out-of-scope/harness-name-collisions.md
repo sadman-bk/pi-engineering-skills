@@ -1,30 +1,23 @@
-# Renaming skills to dodge harness built-in commands
+# Renaming skills to dodge built-in or package command names
 
-Skill names are not changed because a harness ships a built-in command or skill with the same name (`/skill:prototype`, `/skill:research`, `/skill:code-review`, and so on). Requests to rename a skill, or add an alias, to avoid a collision are out of scope.
+Skill names are not changed because pi, or another pi package, ships a command or skill with the same name (`prototype`, `research`, `code-review`, and so on). Requests to rename a skill, or add an alias, to avoid a collision are out of scope.
 
 ## Why this is out of scope
 
-Harnesses add built-ins all the time, and each harness picks its own names. Renaming every time one of them lands on a name we already use would mean chasing a moving target across Claude Code, Copilot, Devin and the rest, and breaking every user's muscle memory and every cross-reference between skills each time.
+Packages add skills and commands all the time, and each picks its own names. Renaming every time one of them lands on a name we already use would mean chasing a moving target, and breaking every user's muscle memory and every cross-reference between skills each time.
 
-How a harness resolves two things with the same name is the harness's behaviour, not the skill's. The skill text is correct either way.
+In pi, skills run as `/skill:<name>`, which never collides with built-in commands or prompt templates (`/name`). Two skills with the same name do collide: pi keeps the first one it discovers and prints a warning at startup. The way through is to choose which one loads:
 
-In Claude Code, the simplest fix is to turn the built-ins off: set `"disableBundledSkills": true` in `~/.claude/settings.json`. Then each name points at one skill, including when one of our skills calls another by its bare name.
+- Run `pi config` and disable the skill you don't want, or
+- Narrow the other package's skills with the object form of its `packages` entry in `settings.json` (`skills` accepts `!pattern` and `-path` exclusions; see pi's Packages docs), or
+- Clone this repo, rename the folder and the `name:` field in your copy, and install the local path.
 
-Otherwise, the way through is namespaced invocation. The Claude Code plugin exposes every skill under its plugin name, so you can always reach ours explicitly:
+If pi gives you no way to choose between two same-named skills, report that to pi.
 
-```
-/mattpocock-skills:research
-/mattpocock-skills:code-review
-```
+## Prior requests (upstream)
 
-If you installed with skills.sh, the files are yours: rename the folder and the `name:` field in your copy.
-
-If a harness gives you no way to reach a namespaced or renamed skill at all, report that to the harness.
-
-## Prior requests
-
-- #423: "/skill:code-review shadows Claude Code own review skill"
-- #483: "/skill:code-review name clash with Claude Code built-in"
-- #857: "Rename the research skill to avoid conflict with Copilot's built-in /skill:research command"
-- #1019: "Shorthand `/skill:prototype` conflicts with hidden new Claude Code built-in skill `/skill:prototype`"
+- #423: "/code-review shadows Claude Code own review skill"
+- #483: "/code-review name clash with Claude Code built-in"
+- #857: "Rename the research skill to avoid conflict with Copilot's built-in /research command"
+- #1019: "Shorthand `/prototype` conflicts with hidden new Claude Code built-in skill `/prototype`"
 - #1037: "Skill name overlap with devin cli inbuilt commands"

@@ -55,11 +55,11 @@ Lessons are built from **components** in `assets/`: stylesheets, quiz widgets, s
 
 ## Common questions
 
-**Where does it put the files? Mine ended up in `~/.claude/skills`.**
+**Where does it put the files? Mine ended up in the skill's own folder.**
 In the directory you ran `/skill:teach` in ([#377](https://github.com/mattpocock/skills/issues/377)).
 
 **Do I stay in one session, or start a new one per lesson?**
-All three approaches work: staying in the same session, re-invoking `/skill:teach` in a new session, or opening a new session in the same folder. Each lesson is its own invocation. The course state lives in the folder, not in the conversation. Common practice is to open a fresh session in the workspace and say `/skill:teach next lesson for <topic>`.
+All three approaches work: staying in the same session, re-invoking `/skill:teach` in a new session, or opening a new session in the same folder. Each lesson is its own invocation. The course state lives in the folder, not in the conversation. Common practice is to open a fresh session in the workspace (`/new`, or start `pi` there) and say `/skill:teach next lesson for <topic>`.
 
 **How do I know it isn't teaching me something it made up?**
 You don't, on the skill's word alone. You read the primary sources. `teach` is not reliable enough to trust unchecked, and no skill built on an LLM is. The grounding (`RESOURCES.md`, citations in every lesson, one recommended primary source per lesson) makes it cheap to check a lesson. It does not remove the need to check. This failure has happened: one user learning a 2x2 Rubik's cube got made-up move sequences that don't solve it. In a case like that, check the model, the harness, the effort setting, and the source. Risk is highest in procedural domains with precise notation, and lowest where the output is immediately verifiable, like code you can run.
@@ -77,7 +77,7 @@ No to the first, and not reliably to the second. The skill designs lessons aroun
 No. Most reported use is outside coding: Korean, Japanese formal register, piano, guitar, board game design, OpenSCAD, film plots, Azure and CCNA certifications, university exams, and children of eight and ten getting printable books on escape rooms and fire salamanders. Nothing in the skill is specific to programming. Mission, resources, zone of proximal development and drill work the same way in any domain. Within code, users report the most value from getting oriented in an unfamiliar codebase or a new team's stack, more than from learning a language from scratch.
 
 **Which model should I run it with?**
-There is no canonical answer, and the reported differences are large. Users report that higher [reasoning effort](https://www.aihero.dev/ai-coding-dictionary/effort) produces better lessons than the medium setting. One user ran the same skill through Copilot CLI with Codex and got a single 30-line HTML card where Claude Code produced a full lesson. It runs unmodified in Claude Cowork, if your organisation lets you add skills there. If the lessons come out thin, change model, [harness](https://www.aihero.dev/ai-coding-dictionary/harness) or effort before rewriting your prompt.
+There is no canonical answer, and the reported differences are large. Users report that higher [reasoning effort](https://www.aihero.dev/ai-coding-dictionary/effort) produces better lessons than the medium setting. One user ran the same skill on a different model and [harness](https://www.aihero.dev/ai-coding-dictionary/harness) and got a single 30-line HTML card where another setup produced a full lesson. If the lessons come out thin, change model (`/model`) or effort (`/thinking`) before rewriting your prompt.
 
 ## It's working if
 

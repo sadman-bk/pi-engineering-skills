@@ -6,7 +6,7 @@ The skills don't decide when a `GLOSSARY.md` change or an ADR is committed relat
 
 This is the user's flow to manage, and teams handle it very differently. Some want an ADR on main before any code, so the decision is agreed and visible while the work is built. Others commit it with the branch that builds it, and others keep planning docs out of the repo entirely. Glossaries raise the same question. A rule in the skills would suit one of these flows and break the rest.
 
-The skills write the docs. Where they're committed, and when, is up to you: your branching strategy, your review process, or your own `CLAUDE.md` / `AGENTS.md` can set the rule for your repo.
+The skills write the docs. Where they're committed, and when, is up to you: your branching strategy, your review process, or your own `AGENTS.md` can set the rule for your repo.
 
 ## Prior requests
 

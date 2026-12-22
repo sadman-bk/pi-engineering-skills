@@ -19,15 +19,18 @@ You invoke this by typing `/skill:implement-spec`, and the agent won't reach for
 
 - **An issue tracker.** The skill reads the tickets from, and resolves them on, the tracker [setup-skills](setup-skills.md) configured. If none has been configured, it stops and tells you to run that first rather than guessing.
 - **Tickets with blocking edges**, as [to-tickets](to-tickets.md) writes them. Without edges the graph is flat and every ticket starts at once.
-- **A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) that runs subagents in the background and gives each one a git worktree.** The skill exists to run tickets at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`.
+- **[pi-subagents](https://github.com/nicobailon/pi-subagents)** (`pi install npm:pi-subagents`), which runs subagents in the background and gives each one a git worktree. The skill exists to run tickets at the same time; without it, the skill stops and tells you to install it.
+- **A clean checkout on the integration branch.** pi-subagents only makes a worktree from a clean checkout, so the orchestrator commits or merges everything before it launches more implementers. Commit your own changes before you start.
 
 ## The integration branch
 
-Everything lands on one branch. Each implementer:
+Everything lands on one branch. Each implementer is a background `worker` subagent in its own pi-subagents worktree, started from the integration branch tip (`worktree: true` with `options.baseRef`). Each implementer:
 
 1. confirms its worktree is based on the integration branch before it starts,
 2. builds its ticket with [tdd](tdd.md), red-green one slice at a time,
-3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
+3. commits on its own branch and merges the integration branch tip into it before reporting done, so landing it is a fast-forward.
+
+A merger subagent then merges that branch in the main checkout, one at a time. At the end the skill deletes the implementer branches pi-subagents kept (they live under `pi-subagents/`) once they have merged.
 
 The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body, comments the code review's reports on the PR and marks it ready. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
 
@@ -49,7 +52,7 @@ Both happen when `code-review` runs anywhere other than the one point the skill 
 
 **Does it drive tdd like implement does?**
 
-It does now, though it didn't at first. Users running the in-progress version noticed that "the implementer subagents don't inherit the /skill:tdd directive", so red-green stopped as soon as they scaled up from one ticket to a whole spec. Each implementer now builds its ticket with `tdd`. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned.
+It does now, though it didn't at first. Users running the in-progress version noticed that the implementer subagents didn't inherit the `tdd` directive, so red-green stopped as soon as they scaled up from one ticket to a whole spec. Subagents don't inherit the skills catalog, so each implementer is now launched with `options: { skill: "tdd" }` and builds its ticket with it. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned.
 
 **Two implementers running in parallel collided on the same file, or picked different names for the same thing.**
 
@@ -61,7 +64,7 @@ This is a known problem on GitHub. The tracker's blocked-by count only drops whe
 
 **Does this replace Sandcastle or an AFK script?**
 
-No. People ask because the skills now reach into implementation: "is Sandcastle still relevant? Your skills now seem to be able to handle implementation as well." `implement-spec` puts an agent in charge of orchestration inside one harness session, which needs no infrastructure and lets you watch and steer. For work that is truly [AFK](https://www.aihero.dev/ai-coding-dictionary/afk), a deterministic loop ([Sandcastle](https://github.com/mattpocock/sandcastle), a shell script, a CI job) is faster, cheaper, and more reliable, because no agent makes the orchestration decisions.
+No. People ask because the skills now reach into implementation: "is Sandcastle still relevant? Your skills now seem to be able to handle implementation as well." `implement-spec` puts an agent in charge of orchestration inside one pi session, which needs no infrastructure and lets you watch and steer. For work that is truly [AFK](https://www.aihero.dev/ai-coding-dictionary/afk), a deterministic loop ([Sandcastle](https://github.com/mattpocock/sandcastle), a shell script, a CI job) is faster, cheaper, and more reliable, because no agent makes the orchestration decisions.
 
 **A ticket's key test was skipped inside its worktree, and it reported green.**
 

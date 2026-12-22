@@ -20,21 +20,25 @@ Reach for it when the next step is *finding something out* from outside the work
 
 The line between `research` and `grill-with-docs` is the **shelf life of what comes back**. Research produces short-lived facts, such as what this library's auth mechanism does as of this week. An ADR records a decision you keep. If what you are producing is a decision rather than a fact, you are [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), not researching.
 
+## Prerequisites
+
+The reading runs in pi-subagents' `researcher` agent, so it needs the [pi-subagents](https://github.com/nicobailon/pi-subagents) package, plus [pi-web-access](https://github.com/nicobailon/pi-web-access) for the researcher's search and fetch tools. Without pi-subagents the skill tells you so and stops. It writes one Markdown file into the repo.
+
 ## Delegated legwork
 
-The reading runs as a **background agent**. You keep working while it follows each claim to its primary source, writes one Markdown file, and reports back. Research is legwork you delegate, not thinking you outsource. You get a document to grill, plan, or design against, and you still make the decision.
+The reading runs as a **background `researcher` subagent**. You keep working while it follows each claim to its primary source, writes one Markdown file, and reports back. Research is legwork you delegate, not thinking you outsource. You get a document to grill, plan, or design against, and you still make the decision.
 
-Nothing stops the background agent from spawning another background agent of its own. This is the skill's best-documented problem.
+Upstream, nothing stopped the background agent from spawning another background agent of its own, and that was the skill's best-documented problem. The `researcher` has no `subagent` tool, so here it cannot.
 
-The repo decides where the file goes, not the skill. It follows whatever convention already exists for notes. If there is none, it picks a sensible place and tells you where. It writes one file per run.
+The repo decides where the file goes, not the skill. Before launching, the agent picks the path from whatever convention already exists for notes, or a sensible place if there is none, and passes it as the researcher's `output`. That file is the one thing the researcher writes. It writes one file per run, and the agent tells you where.
 
 ## Common questions
 
 **It spawned a second research agent. Is that meant to happen?**
 
-No. This is an open bug, [issue #530](https://github.com/mattpocock/skills/issues/530). The skill tells its caller to spin up a background agent but does not restrict the agent type. So the caller spawns a `general-purpose` agent, which has the `Agent` tool and the same instructions, and follows them again. One reporter measured a single research task costing roughly 450k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) across three overlapping runs, and the duplicate finished half an hour later where the user could not see it. It also happens outside Claude Code. Users confirmed the same nesting in Codex with GPT-5.6-sol. There is no shipped fix. Users have patched their own installed copy with a line telling an agent that is already a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) to do the work itself, That helps, but it is only an instruction, not a structural fix. After you invoke the skill, watch your background task list and stop the duplicate.
+No, and in pi it cannot. Upstream this was an open bug, [issue #530](https://github.com/mattpocock/skills/issues/530): the skill told its caller to spin up a background agent but did not restrict the agent type, so the caller spawned a general-purpose agent that had the same delegation tool and the same instructions, and followed them again. One reporter measured a single research task costing roughly 450k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) across three overlapping runs, and the duplicate finished half an hour later where the user could not see it. Here the skill names the agent: pi-subagents' `researcher`, whose tools are `read`, `write` and the web tools, with no `subagent` tool and no skills catalog. A [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) without the tool cannot start another, so the fix is structural rather than an instruction. If you ever see a second research run in `subagent_status`, something else launched it; stop it with `subagent_stop`.
 
-The opposite failure also happens. If your own global instructions forbid an agent from re-delegating work, the background agent declines the task, and the skill does nothing without telling you.
+The opposite failure also happens. If your own `AGENTS.md` forbids an agent from re-delegating work, the background agent may decline the task, and the skill does nothing without telling you.
 
 **Where should the file live, and should I commit it?**
 
@@ -50,7 +54,7 @@ No. Nothing loads a past research file automatically. The file stays in the repo
 
 **Why not just ask the agent to go read the docs?**
 
-You can, and a two-line prompt saying exactly that was the practice this skill replaced. The skill gives you two things the prompt does not. It runs in the background, so your session's [context](https://www.aihero.dev/ai-coding-dictionary/context) stays clean. And the primary-source constraint and the cited-file output are the same every time, rather than depending on how you phrased the prompt. Compared with a [harness](https://www.aihero.dev/ai-coding-dictionary/harness)'s own deep-research mode, the difference is the file and the primary-source rule, not the search. If a two-line prompt gets you what you need on a small question, use the two-line prompt.
+You can, and a two-line prompt saying exactly that was the practice this skill replaced. The skill gives you two things the prompt does not. It runs in a background subagent, so your session's [context](https://www.aihero.dev/ai-coding-dictionary/context) stays clean. And the primary-source constraint and the cited-file output are the same every time, rather than depending on how you phrased the prompt. Compared with a [harness](https://www.aihero.dev/ai-coding-dictionary/harness)'s own deep-research mode, the difference is the file and the primary-source rule, not the search. If a two-line prompt gets you what you need on a small question, use the two-line prompt.
 
 **When does it stop reading?**
 
@@ -58,16 +62,16 @@ The skill has no stopping criterion. This shows up as two complaints that look o
 
 **`/skill:wayfinder` created research tickets. Do I resolve those myself?**
 
-No, it now fires them for you. In the unreleased changes since v1.1, a charting session spawns one `/skill:research` subagent per research ticket and runs them in parallel. Each one records its findings on a throwaway `research/<name>` branch, with a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) from the ticket. Research tickets are the one exception to wayfinder's one-ticket-per-session rule, because they are [AFK](https://www.aihero.dev/ai-coding-dictionary/afk): nothing waits on you. One known problem: deleting the branch later breaks the context pointers in the tickets.
+No, it now fires them for you. In the unreleased changes since v1.1, a charting session spawns one `research` subagent per research ticket and runs them in parallel. Each one records its findings on a throwaway `research/<name>` branch, with a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) from the ticket. Research tickets are the one exception to wayfinder's one-ticket-per-session rule, because they are [AFK](https://www.aihero.dev/ai-coding-dictionary/afk): nothing waits on you. One known problem: deleting the branch later breaks the context pointers in the tickets.
 
 ## It's working if
 
 - Your own session keeps going. If you are sitting watching it read, the delegation didn't happen.
-- Exactly one new background task appears. A second one with a near-identical name is the nesting bug.
+- Exactly one new background `researcher` run appears in `subagent_status`.
 - One new Markdown file shows up, in the folder the repo already uses for notes, and the agent tells you the path.
 - Every claim in it carries a link, and following two at random lands you on an official doc, a spec, or the source file itself, not on someone's write-up of it.
 - You can make the decision you were stuck on from the file alone, without going back to the sources yourself.
 
 ## Where it fits
 
-`research` is a reach-for-it-anytime standalone. It feeds the thinking skills and is not a step in the build chain. You take its file *into* the flow. [grilling](../productivity/grilling.md) and [grill-with-docs](grill-with-docs.md) ask sharper questions when they already have the facts, and [to-spec](to-spec.md) can synthesise against it. [wayfinder](wayfinder.md) is the one skill that invokes it directly. It resolves each research ticket on its map with a `/skill:research` subagent. For the whole map, see [skill-router](skill-router.md).
+`research` is a reach-for-it-anytime standalone. It feeds the thinking skills and is not a step in the build chain. You take its file *into* the flow. [grilling](../productivity/grilling.md) and [grill-with-docs](grill-with-docs.md) ask sharper questions when they already have the facts, and [to-spec](to-spec.md) can synthesise against it. [wayfinder](wayfinder.md) is the one skill that invokes it directly. It resolves each research ticket on its map with a `research` subagent. For the whole map, see [skill-router](skill-router.md).

@@ -38,7 +38,7 @@ A run has five steps, in order:
 4. Run the full test suite once, at the end.
 5. Run [code-review](code-review.md), then commit to the current branch.
 
-One run covers one ticket. The tickets [to-tickets](to-tickets.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
+One run covers one ticket. The tickets [to-tickets](to-tickets.md) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context (`/new`), implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
 ## Pre-agreed seams
 
@@ -62,7 +62,7 @@ Not built in. It commits straight to the current branch. Several people find thi
 
 **Can I keep the review out of the run?**
 
-Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](code-review.md) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
+Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](code-review.md) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate `reviewer` subagents.
 
 **One ticket burned 150k tokens. Am I using it wrong?**
 
@@ -75,7 +75,7 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 ## It's working if
 
 - The session opens by reading the ticket or spec and restating what it will build, rather than asking you what to build.
-- You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
+- You can see the agent read `tdd`'s `SKILL.md` in the trace, not just tests appearing in the diff.
 - Typechecks and single test files run repeatedly during the run, and the full suite runs once near the end.
 - The run reaches a commit on your current branch without you prompting it to carry on.
 - The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.

@@ -16,7 +16,7 @@ Which of the three grilling skills you want depends on what is in front of you:
 - **A codebase to align against.** Use [grill-with-docs](../engineering/grill-with-docs.md). It is the same interview, but [stateful](https://www.aihero.dev/ai-coding-dictionary/stateful): it reads your code and keeps what it learns in `GLOSSARY.md` and ADRs.
 - **Too big for one session.** Use [wayfinder](../engineering/wayfinder.md). It charts the effort as a map and runs grilling sessions inside it.
 
-Leave [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode) off. Plan mode makes the agent hurry to produce a plan, when you want it to keep asking questions.
+If you run a [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode) extension, leave it off. Plan mode makes the agent hurry to produce a plan, when you want it to keep asking questions.
 
 ## It's a conversation, not an interview
 
@@ -52,7 +52,7 @@ Count rounds, not questions. Forty-six questions across four rounds is an ordina
 Usually the scope was too large. Ask the agent to break the work into smaller pieces first, then grill each one. Very long sessions also drift into the **[dumb zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**, where the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) is full enough that the questions get worse.
 
 **Can I go back to one question at a time?**
-Yes. Add this to your global `CLAUDE.md`:
+Yes. Add this to your global `AGENTS.md` (`~/.pi/agent/AGENTS.md`):
 
 ```
 When grilling, ask one question at a time.

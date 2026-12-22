@@ -1,6 +1,6 @@
-# Matt Pocock Skills
+# pi Engineering Skills
 
-A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/skill:setup-skills`.
+A collection of agent skills for the pi coding agent, run as `/skill:<name>` or loaded by the model on demand. Skills are organized into buckets and consumed by per-repo configuration emitted by `/skill:setup-skills`.
 
 ## Language
 

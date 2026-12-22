@@ -1,14 +1,14 @@
-# Grilling through the harness's native question tool
+# Grilling through a structured question tool
 
-Grilling sessions (`/skill:grilling`, `/skill:grill-me`, `/skill:grill-with-docs`, and grilling inside other skills) ask their questions as plain chat text. Requests to route them through a harness's built-in question UI (Claude Code's `AskUserQuestion`, a host "question tool", a structured or batched questionnaire mode) are out of scope.
+Grilling sessions (`/skill:grilling`, `/skill:grill-me`, `/skill:grill-with-docs`, and grilling inside other skills) ask their questions as plain chat text. Requests to route them through a structured question UI (an `ask_user_question` tool from a pi package, a picker, a structured or batched questionnaire mode) are out of scope.
 
 ## Why this is out of scope
 
-The skills are harness-neutral text. They run in Claude Code, Codex, Copilot, Cursor and anything else skills.sh installs into, and each harness has a different question tool, or none. Naming one harness's tool in the skill means either a harness-specific branch in every grilling skill, or a skill that only works properly in one place.
+pi core ships no question tool. Several packages add one, each with its own name and shape, and most users have none. Naming one in the skill means a grilling skill that only works properly with that package installed.
 
-The question UI also changes the grilling itself. Structured pickers push the model towards multiple-choice questions with pre-baked answers, which is the opposite of what grilling is for: open questions you answer in your own words, one branch of the decision tree at a time. I've tried the `AskUserQuestion` UI and don't want it in these skills.
+The question UI also changes the grilling itself. Structured pickers push the model towards multiple-choice questions with pre-baked answers, which is the opposite of what grilling is for: open questions you answer in your own words, one branch of the decision tree at a time. Upstream tried this UI and rejected it for these skills, and the port keeps that decision.
 
-If you prefer your harness's question tool, say so in your own `CLAUDE.md` / `AGENTS.md` ("when grilling, ask via AskUserQuestion"). That's a one-line, per-user preference, and it doesn't need the shared skill to know about it.
+If you prefer a structured question tool (for example one from a pi package such as `rpiv-ask-user-question`), say so in your own `AGENTS.md` ("when grilling, ask via ask_user_question"). That's a one-line, per-user preference, and it doesn't need the shared skill to know about it.
 
 ## Prior requests
 

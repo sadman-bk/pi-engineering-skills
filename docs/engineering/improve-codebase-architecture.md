@@ -27,7 +27,9 @@ Where it is confusable with siblings:
 
 ## Prerequisites
 
-None to run it. If `GLOSSARY.md` or ADRs in `docs/adr/` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
+The exploration runs in a `scout` subagent, so the [pi-subagents](https://github.com/nicobailon/pi-subagents) package must be installed. Without it the skill tells you so and stops.
+
+If `GLOSSARY.md` or ADRs in `docs/adr/` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
 
 It writes in two places. The report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. During the grilling loop it adds or sharpens terms in `GLOSSARY.md`, and creates that file if it does not exist. It also offers to record a rejected candidate as an ADR, so a future run does not suggest it again.
 
@@ -85,9 +87,9 @@ Partly. It works well on big existing codebases that lack consistent structure, 
 
 Rarely, so know that before you start. The skill exists to output findings, so it tends to produce candidates instead of concluding that nothing is wrong. Use the strength badges to correct for this. If every candidate in a report is `Speculative`, the skill found nothing.
 
-**Does it work in Codex or another harness?**
+**What does the exploration step need?**
 
-Partly. The exploration step names Claude Code's `Agent` tool with `subagent_type=Explore` directly. A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) without that tool may skip the parallel exploration instead of using its own equivalent. The skill still runs, but the scan is less thorough. Someone has proposed a harness-neutral rewrite, but it is not merged.
+pi-subagents. The skill hands the codebase walk to a `scout` subagent with a fresh context window, so the scan's file reads stay out of your session, and waits for its findings before writing the report. Upstream the step named one harness's own exploration tool, and harnesses without it skipped the scan. In pi, a missing `subagent` tool stops the skill with an install hint instead of quietly running a thinner scan.
 
 **How do I actually implement deep modules in TypeScript?**
 

@@ -49,7 +49,7 @@ Conventions for every dispatch:
 
 ## Questions to the user
 
-Grilling skills ask open questions in plain chat, one at a time. They do not route through a structured question tool (see [`.out-of-scope/native-question-tool.md`](../.out-of-scope/native-question-tool.md)).
+Grilling skills ask their questions in plain chat, in the rhythm each skill sets. They do not route through a structured question tool (see [`.out-of-scope/native-question-tool.md`](../.out-of-scope/native-question-tool.md)).
 
 ## pi-native touchpoints worth using
 

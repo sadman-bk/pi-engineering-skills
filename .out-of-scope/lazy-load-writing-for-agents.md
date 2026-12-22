@@ -1,6 +1,6 @@
 # Lazy-loading `writing-for-agents` in skills that judge agent-facing writing
 
-`retro` loads `writing-for-agents` on every run, not only before it writes. Requests to defer that load until the skill edits a skill, an `AGENTS.md`/`CLAUDE.md` or a doc are out of scope.
+`retro` loads `writing-for-agents` on every run, not only before it writes. Requests to defer that load until the skill edits a skill, an `AGENTS.md` or a doc are out of scope.
 
 ## Why this is out of scope
 

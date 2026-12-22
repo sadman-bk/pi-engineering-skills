@@ -4,9 +4,9 @@ Skills do not add guards against sub-agents recursively invoking skills or spawn
 
 ## Why this is out of scope
 
-The harness should be responsible for stopping infinite subagent loops, not skills. The harness decides which tools and skills a sub-agent can reach and how deep nesting can go, so a limit set there holds for every skill at once. A guard written into one skill's prose covers only that skill, costs tokens on every run, and still depends on the model choosing to obey it.
+The subagent runtime should be responsible for stopping infinite subagent loops, not skills. In pi that is pi-subagents: it decides which tools and skills a sub-agent can reach and how deep nesting can go, so a limit set there holds for every skill at once. A guard written into one skill's prose covers only that skill, costs tokens on every run, and still depends on the model choosing to obey it.
 
-If a sub-agent recurses or fans out without bound, report it to the harness.
+pi-subagents already caps fan-out per run (the `Run fan-out: N/64 used` line on every launch). If a sub-agent recurses or fans out without bound anyway, report it to pi-subagents.
 
 ## Prior requests
 
