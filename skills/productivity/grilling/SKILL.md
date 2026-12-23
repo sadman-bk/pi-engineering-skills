@@ -23,7 +23,7 @@ If the tool is missing, or reports that there is no interactive UI, write the ro
 ➡️ <your recommended answer>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+In the text format, word each question so "yes" accepts your recommended answer. In the dialog the user accepts with a button, so state the recommendation as the answer itself, with no "Yes:" in front.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 

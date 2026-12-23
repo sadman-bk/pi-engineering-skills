@@ -18,6 +18,10 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
+## When a skill says "close" a ticket
+
+Set its `Status:` line to `closed`, and append the reason (what resolved it, or why it won't be done) under `## Comments`. Edit the file in place; don't move or delete it.
+
 ## Wayfinding operations
 
 Used by `/skill:wayfinder`. The **map** is a file with one **child** file per ticket.
