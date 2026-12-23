@@ -1,7 +1,7 @@
 {
   "name": "pi-engineering-skills",
   "type": "module",
-  "version": "1.3.2",
+  "version": "2.0.0",
   "private": true,
   "description": "Engineering skills for the pi coding agent: grilling, spec/ticket flows, TDD, code review, domain modelling and more",
   "keywords": [
