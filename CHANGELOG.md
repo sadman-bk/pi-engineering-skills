@@ -1,5 +1,129 @@
 # pi-engineering-skills
 
+## 2.0.0
+
+### Major Changes
+
+- [`3aafbf9`](https://github.com/sadman-bk/pi-engineering-skills/commit/3aafbf9a7c5dd9fb97fa4c527d43090d5a805f55) Thanks [@sadman-bk](https://github.com/sadman-bk)! - The skills now target pi only and install as a pi package: `pi install git:github.com/sadman-bk/pi-engineering-skills`. `package.json`'s `pi.skills` ships the `engineering/` and `productivity/` buckets. Skills load each other by reading `SKILL.md`, user-invoked skills run as `/skill:<name>`, and every delegating skill uses the `subagent` tool from `pi-subagents` (now a required companion package). `ask-matt` is now `skill-router`, `setup-matt-pocock-skills` is now `setup-skills`, and `claude-handoff` (in progress) is now `bg-handoff`. The Claude Code plugin, Codex `agents/openai.yaml` files, skills.sh routes and `git-guardrails-claude-code` are removed.
+
+- [`0b00c7f`](https://github.com/sadman-bk/pi-engineering-skills/commit/0b00c7f6a893921589d4c05a12d1c0b3d08dab1b) Thanks [@sadman-bk](https://github.com/sadman-bk)! - Grilling asks each round in an interactive dialog (the new `eng_grill_round` tool), falling back to plain chat without a UI. `grill-me`, `grill-with-docs` and `wait-what` are now prompt templates (`/grill-me`, `/grill-with-docs`, `/wait-what`), and the `handoff` skill is replaced by the `/eng-handoff` extension command, which opens a new session with the handoff in the editor. See ADR 0004.
+
+### Minor Changes
+
+- [`72188b2`](https://github.com/sadman-bk/pi-engineering-skills/commit/72188b29f453b07d5759c56e303e1542cb1cea92) Thanks [@mattpocock](https://github.com/mattpocock)! - `grilling` no longer tells the agent to ask questions while its sub-agents are still exploring. Those early questions could change, or arrive in extra batches, while you were answering. Thanks to @itsramiel.
+
+### Patch Changes
+
+- [`8755a4c`](https://github.com/sadman-bk/pi-engineering-skills/commit/8755a4c96542ff9da36645553da16948ca9f77f1) Thanks [@mattpocock](https://github.com/mattpocock)! - `domain-modeling` now says what happens to an ADR once the code moves on: the code stays the source of truth for what the app does, a reversal gets a new ADR that names the dropped approach, and the old ADR is deleted. The optional Status field is gone, since it went stale ([#822](https://github.com/mattpocock/skills/issues/822)). Thanks to @iKon85.
+
+- [`1429e4d`](https://github.com/sadman-bk/pi-engineering-skills/commit/1429e4df7b36da88b03123bbe70dd62bb512bc18) Thanks [@mattpocock](https://github.com/mattpocock)! - `improve-codebase-architecture` now loads `domain-modeling` at the start of the grilling loop, so the agent knows when an ADR is worth offering. Thanks to @JayYa.
+
+- [`e8b5b03`](https://github.com/sadman-bk/pi-engineering-skills/commit/e8b5b03b815e17fd51f0f57119fecc01928f5c22) Thanks [@mattpocock](https://github.com/mattpocock)! - `skill-router` now says three on-ramps merge onto the main flow, matching its On-ramps list.
+
+- [`64dedfb`](https://github.com/sadman-bk/pi-engineering-skills/commit/64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390) Thanks [@mattpocock](https://github.com/mattpocock)! - `domain-modeling` and `setup-skills` now link to Martin Fowler's explanation of a bounded context.
+
+- [`4edd64a`](https://github.com/sadman-bk/pi-engineering-skills/commit/4edd64a19537607848e8ab999f95a370d3af8a49) - `chief-of-staff` now centres on two jobs: delegate every task to a fresh subagent briefed with context pointers, relaying each result in 2 to 4 lines, and remember what it learned in the dated, commit-cited wiki. Improving the environment becomes a habit after each task rather than the first step of every message, and the schedules section and the tactical/strategic framing are gone.
+
+- [`5ae4816`](https://github.com/sadman-bk/pi-engineering-skills/commit/5ae481693d13b37d4d2c2c92d0b66d299c93e695) Thanks [@mattpocock](https://github.com/mattpocock)! - `chief-of-staff` now looks for a shared wiki before starting its own. It also runs `retro` on about one in five of its subagents' sessions, the ones where something went wrong first, and acts on the findings itself, and runs `to-spec`, `to-tickets` and `implement-spec` for large chunks of work, reading each skill by relative path so they can stay user-invoked.
+
+- [`419dac7`](https://github.com/sadman-bk/pi-engineering-skills/commit/419dac71f1dfe95e378bc1009f0b0fad2a3cb6ed) - `chief-of-staff` relays lead with the outcome and anything the user must decide, adding detail only when it changes what they would do, in place of a fixed line count. The environment habit now runs after a task hit friction, as an offer to the user. It delegates the work rather than every task (description and opening line included): subagents do the work while questions, interviews and check-ins with the user stay in the main session.
+
+- [`665a2d0`](https://github.com/sadman-bk/pi-engineering-skills/commit/665a2d04a818b88e57e5f535f958794134857c25) Thanks [@mattpocock](https://github.com/mattpocock)! - code-review: drop the "Under 400 words" cap from the Standards and Spec sub-agent briefs, which silently dropped findings on large diffs. Thanks @kashman001 ([#1594](https://github.com/mattpocock/skills/issues/1594)).
+
+- [`793bb19`](https://github.com/sadman-bk/pi-engineering-skills/commit/793bb190af8077b579b3d0e1b6dcfc5f41c21f6f) Thanks [@mattpocock](https://github.com/mattpocock)! - `code-review` now reviews uncommitted work too: staged changes, unstaged changes and new files. Thanks to @sorcerai.
+
+- [`b2fb441`](https://github.com/sadman-bk/pi-engineering-skills/commit/b2fb44151ea2afdfc7a15b5928eff495285e2dc4) Thanks [@mattpocock](https://github.com/mattpocock)! - setup-ts-deep-modules: the dependency-cruiser config now sees `import type`, so type-only deep imports no longer slip past the boundary rules, and type-only cycles aren't flagged. The verify step also explains a run that cruises 0 modules (an unsupported TypeScript version). Thanks to @trenddreamer.
+
+- [`52ee01a`](https://github.com/sadman-bk/pi-engineering-skills/commit/52ee01a546145fc0d4eee187652c575e634ee0e9) Thanks [@sadman-bk](https://github.com/sadman-bk)! - Fixes from an end-to-end run in an isolated pi:
+
+  - The grill dialog and the `grilling` skill ask for the recommendation as the answer itself, so it no longer reads "Yes: ...".
+  - `code-review` waits for your answer when it can't find a spec, instead of skipping the Spec review on its own.
+  - `setup-skills` also creates the `wayfinder:` labels on GitHub, where `gh issue create --label` fails on a missing label. Its docs page no longer says it creates no labels.
+  - The local-markdown tracker doc says how to close a ticket (`Status: closed` plus a comment), so `implement-spec` and `triage` no longer guess.
+  - `implement-spec` removes the worktrees that background implementers leave behind (pi-subagents keeps them for resume, and its cleanup tool reports them as unknown).
+
+- [`6634aff`](https://github.com/sadman-bk/pi-engineering-skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb) Thanks [@mattpocock](https://github.com/mattpocock)! - GitLab template: comment on merge requests with `glab mr note create`, since glab deprecates `--message` on bare `glab mr note`. Thanks @akunzai.
+
+- [`2b7ab8c`](https://github.com/sadman-bk/pi-engineering-skills/commit/2b7ab8c9471fad3fca0a9c0c9e1f52153408172b) - `domain-modeling` glossaries now show how terms relate inside their definitions: a definition that mentions another glossary term bolds it, and the sentence says how the two relate. Thanks to @stefaneg.
+
+- [`1fffdf0`](https://github.com/sadman-bk/pi-engineering-skills/commit/1fffdf0c54d934d4cde43044cdf7477ec5284dfd) Thanks [@mattpocock](https://github.com/mattpocock)! - grilling: a session is done only once every fact is looked up, so an agent can no longer finish by parking unchecked facts in a "not verified" list. Thanks to @jwross24.
+
+- [`4536c43`](https://github.com/sadman-bk/pi-engineering-skills/commit/4536c43243015826ff5a107fa6379f3f2419ae6c) Thanks [@mattpocock](https://github.com/mattpocock)! - `handoff` documents now start with the date and time they were written, and tell the next agent to check branches, PRs and issues before acting on them. Thanks to @nbost130 and @OrenSegal.
+
+- [`257dd28`](https://github.com/sadman-bk/pi-engineering-skills/commit/257dd28df846e3efef340922a6053963467a3d1f) Thanks [@mattpocock](https://github.com/mattpocock)! - improve-codebase-architecture: refer to the `codebase-design` skill by name rather than as a `/codebase-design` slash command, which harnesses without one can't follow. Thanks @kashman001 ([#1595](https://github.com/mattpocock/skills/issues/1595)).
+
+- [`fe3b143`](https://github.com/sadman-bk/pi-engineering-skills/commit/fe3b143d813e0d9f0b22531e4e4c5f239745d643) Thanks [@mattpocock](https://github.com/mattpocock)! - `implement` now commits before calling `code-review`, which only diffs committed work. Review fixes go in a commit on top.
+
+- [`f56eded`](https://github.com/sadman-bk/pi-engineering-skills/commit/f56ededbf47d58775d2f18985744a6b0b7b06cb9) Thanks [@mattpocock](https://github.com/mattpocock)! - `implement` now fetches a ticket's spec along with the ticket, so it sees the test seams agreed in `to-spec`. Thanks to @fabiandistler.
+
+- [`830563b`](https://github.com/sadman-bk/pi-engineering-skills/commit/830563b137a12139f022e76a3cdea95617620e44) Thanks [@mattpocock](https://github.com/mattpocock)! - implement: ask code-review to review all commits made in this session, so it has a fixed point and doesn't stop to ask for one. Thanks @Tsury ([#1606](https://github.com/mattpocock/skills/issues/1606)).
+
+- [`f72828b`](https://github.com/sadman-bk/pi-engineering-skills/commit/f72828b1963140a33111a18bb3c4c64ebac305bc) Thanks [@mattpocock](https://github.com/mattpocock)! - implement-spec: the parent delegates all hands-on work, including debugging, to subagents, so its own context lasts the whole spec. Thanks to @jvdijk.
+
+- [`bc50b96`](https://github.com/sadman-bk/pi-engineering-skills/commit/bc50b96f580a93cca116eb00f8ccba17e9c97ab4) Thanks [@mattpocock](https://github.com/mattpocock)! - `implement-spec` now rewrites the PR body before marking the PR ready, instead of leaving the placeholder it opened with. Thanks to @JayYa.
+
+- [`58af1d7`](https://github.com/sadman-bk/pi-engineering-skills/commit/58af1d77d729302e277e034758973e42561a63f8) Thanks [@mattpocock](https://github.com/mattpocock)! - `implement-spec` now comments the code review's reports on the PR before marking it ready. Thanks to @palonsorodriguez.
+
+- [`a496f55`](https://github.com/sadman-bk/pi-engineering-skills/commit/a496f5513d4a4cf889bc48e189e579f4b0bdf6aa) Thanks [@mattpocock](https://github.com/mattpocock)! - `implement-spec` now uses a fresh implementer subagent for each ticket and for the code-review fixes, instead of reusing an earlier implementer.
+
+- [`adadb05`](https://github.com/sadman-bk/pi-engineering-skills/commit/adadb05629fd2a12717e1db6b4aa698116b6c3c9) Thanks [@mattpocock](https://github.com/mattpocock)! - `perfect-docs` now requires a quick start for each mode of use, first in the navigation and shaped like a Guide.
+
+- [`4bf7591`](https://github.com/sadman-bk/pi-engineering-skills/commit/4bf7591fb2a5645c31b01f8035037f02d2631acb) Thanks [@mattpocock](https://github.com/mattpocock)! - Add `perfect-docs`, an in-progress model-invoked skill: the target state for a library's docs site, for any language and docs tool. Learn, Guides and Reference each own one kind of fact; Learn teaches concepts in learning-graph order with a problem-first arc; Reference is hand-written with one entry per public export; and automated checks cover code examples, export coverage, cross-links, links and redirects.
+
+- [`01cc953`](https://github.com/sadman-bk/pi-engineering-skills/commit/01cc953a81eb4f6d0664a779526f0d5386c03a5d) Thanks [@sadman-bk](https://github.com/sadman-bk)! - The grill dialog follows your pi keybindings and shows them in its hints (so `ctrl+c` cancels too), closes when the agent is aborted, redraws correctly on resize, and shows a compact result line (expand it with `ctrl+o`). Codemode scripts can no longer open it. `/eng-handoff` keeps branch summaries in the handoff, suggests only skills the next agent can load, reports a failed model call instead of printing over the screen, and counts its cost in the session usage. Repo scripts are now TypeScript; `npm run link` replaces `scripts/link-skills.sh`. The install docs now say `pi update --extensions`: plain `pi update` updates only pi itself.
+
+- [`328fd0e`](https://github.com/sadman-bk/pi-engineering-skills/commit/328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7) Thanks [@mattpocock](https://github.com/mattpocock)! - `prototype`: the agent now has to read the file for its branch (`LOGIC.md` or `UI.md`) before building. It used to build from a one-line summary instead. Thanks to @MLazolatorre.
+
+- [`7dd7987`](https://github.com/sadman-bk/pi-engineering-skills/commit/7dd7987c1ed67ba8703b93955830fc755546ec21) Thanks [@mattpocock](https://github.com/mattpocock)! - README: show how to install one skill at a pinned commit. Thanks @docdownunder.
+
+- [`1320975`](https://github.com/sadman-bk/pi-engineering-skills/commit/1320975ca8826bf14b81e57e8368199f49b639f0) Thanks [@mattpocock](https://github.com/mattpocock)! - Remove the **`setup-pre-commit`** skill. It sat frozen in `misc/`, and its last step staged and committed every changed file, sweeping unrelated work-in-progress into the commit. Thanks @kashman001 for reporting it ([#1597](https://github.com/mattpocock/skills/issues/1597)). Nothing replaces it. Ask your agent to set up Husky and lint-staged directly, or keep your installed copy.
+
+- [`4cf254e`](https://github.com/sadman-bk/pi-engineering-skills/commit/4cf254eb8ad1036500595515332f8b3030c25cce) Thanks [@mattpocock](https://github.com/mattpocock)! - Rename the in-progress **`chief-of-staff`** skill to **`ea`**. It's reframed around what you get: an executive assistant you hand anything to, which remembers what it learns, so you never manage its context. Delegating to subagents is how it keeps that context clear. Its Delegate, Remember and After friction sections are unchanged. Invoke it as `/skill:ea`.
+
+- [`b6bfc4e`](https://github.com/sadman-bk/pi-engineering-skills/commit/b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6) Thanks [@mattpocock](https://github.com/mattpocock)! - `retro` now says the `writing-for-agents` style guide is for steering files, so its report to you stays in readable prose. Thanks to @Elemand3D.
+
+- [`3de4df8`](https://github.com/sadman-bk/pi-engineering-skills/commit/3de4df8e14780aa3dfac669b27d0cc432766d1ef) Thanks [@mattpocock](https://github.com/mattpocock)! - `setup-skills` now offers a `GLOSSARY-MAP.md` when the repo has several bounded contexts. It used to look for JavaScript workspace files. Thanks to @max-lancaster.
+
+- [`dc4eb4d`](https://github.com/sadman-bk/pi-engineering-skills/commit/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf) Thanks [@mattpocock](https://github.com/mattpocock)! - setup-skills: only offer to rename a `CONTEXT.md` that is a glossary, and edit a symlinked `CLAUDE.md`/`AGENTS.md` through its target. Thanks @kashman001.
+
+- [`0cd50eb`](https://github.com/sadman-bk/pi-engineering-skills/commit/0cd50ebe0d89e84c0473c6f01a7874c44305149a) Thanks [@mattpocock](https://github.com/mattpocock)! - setup-skills: dropped "and don't raise it" from the PR-request-surface flag line. Behaviour is unchanged, and the wording no longer trips Snyk's prompt-injection check.
+
+- [`1f8d61c`](https://github.com/sadman-bk/pi-engineering-skills/commit/1f8d61cb8488f474a657391d7d7bdb78a36642d7) Thanks [@mattpocock](https://github.com/mattpocock)! - `setup-skills` no longer ends by listing which skills read the config files. The agent was guessing the list. Thanks to @mrclrchtr.
+
+- [`12634f6`](https://github.com/sadman-bk/pi-engineering-skills/commit/12634f63ac25e60a32869116a6e3c06032cf1e17) Thanks [@mattpocock](https://github.com/mattpocock)! - `setup-skills` now tells agents in GitLab repos to write merge request descriptions with the `pr` skill. Thanks to @CVogel.
+
+- [`0cf239c`](https://github.com/sadman-bk/pi-engineering-skills/commit/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3) Thanks [@mattpocock](https://github.com/mattpocock)! - `setup-skills` no longer tells the agent to edit through a symlinked `CLAUDE.md` or `AGENTS.md`, which could change a file outside the repo. Thanks @deniskern for the report.
+
+- [`335425c`](https://github.com/sadman-bk/pi-engineering-skills/commit/335425cde4257491eaff7f8e8e9d4eea14b93058) Thanks [@sadman-bk](https://github.com/sadman-bk)! - `skill-router` now only routes. In pi, reading a skill's `SKILL.md` is how a skill loads, so the router used to read `grilling` to check it and then start running the interview itself. It now answers with the command to type next and stops.
+
+- [`9201b96`](https://github.com/sadman-bk/pi-engineering-skills/commit/9201b96da4af2d663faa13bef984095bb69059b1) - `software-factory` now installs with `npx skills add`: its description is quoted, so strict YAML parsers no longer read the colon in it as a nested mapping and skip the skill.
+
+- [`4ae2317`](https://github.com/sadman-bk/pi-engineering-skills/commit/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d) Thanks [@mattpocock](https://github.com/mattpocock)! - Add `software-factory`, an in-progress user-invoked reference skill: a glossary for designing a software factory (tasks, runs, runners, triggers, and the services they plug into), example tasks grouped by the problem they solve, surveys of the products that fill each slot (ticket trackers, git hosts, runners, observability platforms), and the questions that finish a design. Call it alongside a grilling session.
+
+- [`5bcbaba`](https://github.com/sadman-bk/pi-engineering-skills/commit/5bcbabacf49c8158152a05ce361e0b5b846dd888) Thanks [@mattpocock](https://github.com/mattpocock)! - `tdd` names a third anti-pattern, mock drift: a boundary mock that behaves in a way the real dependency never would. Thanks @FrankTub.
+
+- [`6227b3e`](https://github.com/sadman-bk/pi-engineering-skills/commit/6227b3e6ec195c38463dce2f11b1ad15a4c7d383) Thanks [@mattpocock](https://github.com/mattpocock)! - teach: only cite URLs opened this session, so lessons stop linking dead pages and invented anchors. Thanks @mxr576 ([#1599](https://github.com/mattpocock/skills/issues/1599)).
+
+- [`3e16bfa`](https://github.com/sadman-bk/pi-engineering-skills/commit/3e16bfae7f8810fc16e49adce5e7fe0773c79762) Thanks [@mattpocock](https://github.com/mattpocock)! - teach: removed the orphaned `GLOSSARY-FORMAT.md`, which nothing in the skill linked to. Thanks to @hiwigiwi.
+
+- [`255351f`](https://github.com/sadman-bk/pi-engineering-skills/commit/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777) Thanks [@mattpocock](https://github.com/mattpocock)! - `to-tickets` marks a ticket's Parent section as optional, so a ticket from a standalone spec or a conversation, with no parent issue, can leave it out ([#1501](https://github.com/mattpocock/skills/issues/1501)). Thanks to @t4sh.
+
+- [`9223538`](https://github.com/sadman-bk/pi-engineering-skills/commit/9223538ac5d57e33b35e5a5198168c59b12f7fa4) - `to-tickets` now writes the parent issue's title before its reference in a ticket's Parent section, such as `Spec title [#1](https://github.com/sadman-bk/pi-engineering-skills/issues/1)`, so a ticket says what it belongs to without a click ([#1494](https://github.com/mattpocock/skills/issues/1494)). Thanks to @Haltarys.
+
+- [`8497ce4`](https://github.com/sadman-bk/pi-engineering-skills/commit/8497ce434abe59d36dc159ef47d46b4f84912c4f) Thanks [@mattpocock](https://github.com/mattpocock)! - `wayfinder` adds each resolved decision under the map's "Decisions so far" heading, rather than appending it to the end of the map, where it landed under "Out of scope". The tracker docs `setup-skills` writes say the same. Thanks @lucasmsoares96.
+
+- [`61703f8`](https://github.com/sadman-bk/pi-engineering-skills/commit/61703f8f71d668e40369940cc95e0d758d02e67b) Thanks [@mattpocock](https://github.com/mattpocock)! - `wayfinder`: when no frontier tickets remain, the agent asks the user how to turn **Not yet specified** into tickets, and the map isn't done until it's empty. Thanks @guywal for the report.
+
+- [`9d775f4`](https://github.com/sadman-bk/pi-engineering-skills/commit/9d775f407fb793553675fbe2c12749c89263825d) Thanks [@mattpocock](https://github.com/mattpocock)! - `setup-skills`' GitHub frontier query now reads the map's sub-issues through the API, instead of `gh issue list`, which can't scope to a map and stops at 30 issues ([#1490](https://github.com/mattpocock/skills/issues/1490)). Thanks to @mfroembgen.
+
+- [`e007eb3`](https://github.com/sadman-bk/pi-engineering-skills/commit/e007eb33b5fe650cfbadfac8568a49e453a6204a) Thanks [@mattpocock](https://github.com/mattpocock)! - `wayfinder`: prototype tickets now follow the `prototype` skill. The agent used to build from wayfinder's own summary instead. Thanks to @MLazolatorre and @VladimirMarko.
+
+- [`58a9c78`](https://github.com/sadman-bk/pi-engineering-skills/commit/58a9c78923dc201690c7e39e61d7bde3f393cb5c) Thanks [@mattpocock](https://github.com/mattpocock)! - `wayfinder`: a research ticket always blocks a grilling ticket where its findings are discussed, so a finding is never recorded as a decision the user didn't make. Thanks @adamslowe for the report.
+
+- [`e4d08bb`](https://github.com/sadman-bk/pi-engineering-skills/commit/e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1) Thanks [@mattpocock](https://github.com/mattpocock)! - `wizard`: the script no longer exits before printing anything on macOS terminals that don't support dim text. Thanks to @the-kwisatz-haderach.
+
+- [`349eb10`](https://github.com/sadman-bk/pi-engineering-skills/commit/349eb107553f051004ac8fb48323ba4e0e804193) Thanks [@mattpocock](https://github.com/mattpocock)! - `wizard` no longer writes an empty value over a saved `.env` value it can't decode, such as `"pa\$\$word"`, when Enter is pressed at its prompt: it warns and asks for the value again ([#1500](https://github.com/mattpocock/skills/issues/1500)). Thanks to @shuhuNB515.
+
 ## 1.3.2
 
 ### Patch Changes
