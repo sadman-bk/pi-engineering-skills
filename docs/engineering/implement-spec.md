@@ -77,6 +77,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
+- `git worktree list` and `git branch` show no implementer worktrees or `pi-subagents/` branches left over.
 
 ## Where it fits
 
