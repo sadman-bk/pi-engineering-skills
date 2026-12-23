@@ -21,12 +21,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Create Version Pull Request
+      # Nothing gets versioned or tagged unless pi can load it.
+      - name: Check
+        run: npm run check-frontmatter && npm run typecheck && npm test && npm run smoke
+
+      - name: Create Version Pull Request or tag the release
+        id: changesets
         uses: changesets/action@v1
         with:
           version: npm run version
@@ -35,3 +40,8 @@ jobs:
           title: "chore: version skills"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The tag is what users pin (`pi install git:...@v<version>`), so install it the way they would.
+      - name: Install the new tag in pi
+        if: steps.changesets.outputs.published == 'true'
+        run: npm run smoke -- --install "git:github.com/${{ github.repository }}@v$(node -p 'require("./package.json").version')"

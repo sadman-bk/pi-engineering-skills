@@ -12,7 +12,7 @@ on:
 
 jobs:
   check:
-    name: Frontmatter, types and tests
+    name: Frontmatter, types, tests and a real pi load
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,3 +40,6 @@ jobs:
 
       - name: Test extensions
         run: npm test
+
+      - name: Load the package in pi
+        run: npm run smoke

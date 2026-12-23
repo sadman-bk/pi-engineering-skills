@@ -35,6 +35,7 @@
     "check-frontmatter": "node scripts/check-frontmatter.ts",
     "test": "node --test --test-timeout=10000 \"extensions/*.test.ts\"",
     "typecheck": "tsc -p .",
+    "smoke": "node scripts/smoke-load.ts",
     "link": "node scripts/link-skills.ts"
   },
   "devDependencies": {
